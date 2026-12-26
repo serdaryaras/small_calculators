@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/tank-cap/index.html", destination: "/tank-capacities", permanent: false },
       { source: "/tank-cap", destination: "/tank-capacities", permanent: false },
+      { source: "/marine-fuel-planner/index.html", destination: "/tank-capacities", permanent: false },
       { source: "/other-tanks", destination: "/tank-capacities/other-tanks", permanent: false },
       { source: "/diger-tanklar", destination: "/tank-capacities/other-tanks", permanent: false },
     ];
