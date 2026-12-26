@@ -10,7 +10,7 @@ import {
   ParameterSelect,
   ParameterTextInput,
 } from "@/components/ParameterField";
-import { complianceBannerClass } from "@/components/eedi/EediReport";
+import { complianceBannerClass } from "@/components/ComplianceBanner";
 import { ToolLayout } from "@/components/ToolLayout";
 import { buildPumpCapacitiesReport } from "@/lib/pump-capacities/build-report";
 import { exportPumpCapacitiesReportPdf } from "@/lib/pump-capacities/export-pdf";

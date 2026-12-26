@@ -1,0 +1,1041 @@
+body:has(.eedi-app) > header {
+  display: none !important;
+}
+
+body:has(.eedi-app) > main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.eedi-app) {
+  background: hsl(208 38% 95%);
+}
+
+.eedi-app {
+  --e-bg: hsl(208 38% 95%);
+  --e-fg: hsl(222 48% 15%);
+  --e-border: hsl(213 27% 84%);
+  --e-card: hsl(210 50% 99%);
+  --e-primary: hsl(222 64% 38%);
+  --e-deep: hsl(223 66% 23%);
+  --e-muted: hsl(218 22% 38%);
+  --e-input: hsl(214 22% 62%);
+  --e-error: hsl(6 62% 42%);
+  min-height: 100dvh;
+  background: var(--e-bg);
+  color: var(--e-fg);
+  font-family: var(--eedi-font-sans), "Archivo", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: light;
+}
+
+.eedi-app *,
+.eedi-app *::before,
+.eedi-app *::after {
+  box-sizing: border-box;
+}
+
+.eedi-app h1,
+.eedi-app h2,
+.eedi-app h3,
+.eedi-app p,
+.eedi-app dl,
+.eedi-app dd,
+.eedi-app ul {
+  margin: 0;
+}
+
+.eedi-app h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-stretch: 116%;
+}
+
+.eedi-app h2 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.eedi-app button,
+.eedi-app input,
+.eedi-app select {
+  font: inherit;
+}
+
+.eedi-app button {
+  cursor: pointer;
+}
+
+.eedi-app button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.eedi-app a {
+  color: var(--e-primary);
+  text-decoration: none;
+}
+
+.eedi-app :focus-visible {
+  outline: 2px solid hsl(201 78% 42%);
+  outline-offset: 2px;
+}
+
+.eedi-num,
+.eedi-app .eedi-control input {
+  font-family: var(--eedi-font-mono), "IBM Plex Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.eedi-header {
+  background: #fff;
+  border-bottom: 1px solid var(--e-border);
+}
+
+.eedi-header-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 68px;
+}
+
+.eedi-app .eedi-logo {
+  display: block;
+  height: 44px;
+  width: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.eedi-nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 20px;
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.eedi-nav a,
+.eedi-nav span {
+  display: flex;
+  align-items: center;
+}
+
+.eedi-nav span {
+  font-weight: 600;
+  color: var(--e-primary);
+  border-bottom: 3px solid var(--e-primary);
+}
+
+.eedi-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.eedi-app .eedi-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--e-primary);
+  border-radius: 6px;
+  background: var(--e-card);
+  color: var(--e-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.eedi-app .eedi-button:hover:not(:disabled) {
+  background: hsl(207 45% 94%);
+}
+
+.eedi-app .eedi-button-primary {
+  background: var(--e-primary);
+  color: #fff;
+}
+
+.eedi-app .eedi-button-primary:hover:not(:disabled) {
+  background: var(--e-deep);
+}
+
+.eedi-app .eedi-button-quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.eedi-content {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.eedi-app .eedi-intro {
+  margin: 10px 0 24px;
+  max-width: 80ch;
+  color: var(--e-muted);
+  font-size: 0.9375rem;
+}
+
+.eedi-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 24px;
+}
+
+.eedi-form-card,
+.eedi-card {
+  min-width: 0;
+  background: var(--e-card);
+  border: 1px solid var(--e-border);
+  border-radius: 8px;
+}
+
+.eedi-form-card {
+  align-self: start;
+  overflow: hidden;
+}
+
+.eedi-section {
+  padding: 20px 24px;
+  border-top: 1px solid var(--e-border);
+}
+
+.eedi-section:first-child {
+  border-top: 0;
+}
+
+.eedi-app .eedi-section > h2 {
+  margin-bottom: 16px;
+}
+
+.eedi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+.eedi-full {
+  grid-column: 1 / -1;
+}
+
+.eedi-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+.eedi-field > label,
+.eedi-radio legend {
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.eedi-field > .eedi-control {
+  margin-top: auto;
+}
+
+.eedi-app .eedi-control {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--e-input);
+  border-radius: 6px;
+  background: var(--e-card);
+  color: var(--e-fg);
+  font-size: 16px;
+}
+
+.eedi-app .eedi-control:focus-within,
+.eedi-app .eedi-control:focus-visible {
+  outline: 2px solid hsl(201 78% 42%);
+  outline-offset: 1px;
+}
+
+.eedi-app .eedi-control[data-invalid="true"] {
+  border-color: var(--e-error);
+}
+
+.eedi-app .eedi-control input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--e-fg);
+  outline: none;
+  font-size: 16px;
+}
+
+.eedi-app .eedi-text,
+.eedi-app .eedi-select {
+  padding: 8px 12px;
+}
+
+.eedi-app .eedi-select {
+  cursor: pointer;
+}
+
+.eedi-unit {
+  flex-shrink: 0;
+  padding-right: 12px;
+  color: var(--e-muted);
+  font-size: 0.875rem;
+}
+
+.eedi-app .eedi-hint {
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.eedi-app .eedi-error-text {
+  color: var(--e-error);
+}
+
+.eedi-block {
+  display: block;
+}
+
+.eedi-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.eedi-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.eedi-switch {
+  position: relative;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 24px;
+  border: 1px solid var(--e-input);
+  border-radius: 999px;
+  background: hsl(208 35% 92%);
+  transition: background 0.15s;
+}
+
+.eedi-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--e-muted);
+  transition: transform 0.15s;
+}
+
+.eedi-toggle input:checked + .eedi-switch {
+  background: var(--e-primary);
+  border-color: var(--e-primary);
+}
+
+.eedi-toggle input:checked + .eedi-switch::after {
+  transform: translateX(16px);
+  background: #fff;
+}
+
+.eedi-toggle input:focus-visible + .eedi-switch {
+  outline: 2px solid hsl(201 78% 42%);
+  outline-offset: 2px;
+}
+
+.eedi-toggle-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.eedi-engines {
+  display: grid;
+  gap: 28px;
+}
+
+.eedi-item-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--e-border);
+}
+
+.eedi-item-heading h3,
+.eedi-subheading {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.eedi-app .eedi-remove {
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--e-error);
+  font-size: 0.8125rem;
+}
+
+.eedi-mt {
+  margin-top: 10px;
+}
+
+.eedi-mt-lg {
+  margin-top: 20px;
+}
+
+.eedi-radio {
+  border: 0;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.eedi-radio legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.eedi-radio > div {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--e-input);
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.eedi-radio label {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+}
+
+.eedi-radio label + label {
+  border-left: 1px solid var(--e-input);
+}
+
+.eedi-radio input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.eedi-radio label > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.eedi-radio input:checked + span {
+  background: var(--e-primary);
+  color: #fff;
+}
+
+.eedi-radio input:focus-visible + span {
+  outline: 2px solid hsl(201 78% 42%);
+  outline-offset: -3px;
+}
+
+.eedi-advanced {
+  border-top: 1px solid var(--e-border);
+  padding: 0 24px;
+}
+
+.eedi-advanced > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.eedi-advanced > summary::-webkit-details-marker {
+  display: none;
+}
+
+.eedi-advanced-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.eedi-advanced-title strong,
+.eedi-advanced-title > span {
+  display: block;
+}
+
+.eedi-advanced-title > span {
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.eedi-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: hsl(207 45% 90%);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.eedi-chevron {
+  color: var(--e-muted);
+  font-size: 1.25rem;
+  transition: transform 0.15s;
+}
+
+.eedi-advanced[open] > summary .eedi-chevron {
+  transform: rotate(180deg);
+}
+
+.eedi-advanced-body {
+  padding: 8px 0 28px;
+}
+
+.eedi-crane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.eedi-crane .eedi-remove {
+  margin-top: 27px;
+}
+
+.eedi-results {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-self: start;
+  position: sticky;
+  top: 24px;
+  scroll-margin-top: 16px;
+}
+
+.eedi-summary {
+  overflow: hidden;
+  border: 1px solid var(--e-deep);
+  border-radius: 8px;
+  background: var(--e-card);
+}
+
+.eedi-summary-top {
+  padding: 20px 24px;
+  background: var(--e-deep);
+  color: #fff;
+}
+
+.eedi-app .eedi-attained {
+  margin-top: 8px;
+  font-size: 4rem;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.eedi-app .eedi-summary-unit {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+.eedi-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 24px;
+  font-size: 0.875rem;
+}
+
+.eedi-status strong {
+  font-size: 1.0625rem;
+}
+
+.eedi-status-pass {
+  background: hsl(207 55% 91%);
+  color: hsl(172 72% 20%);
+}
+
+.eedi-status-fail {
+  background: hsl(42 80% 91%);
+  color: var(--e-error);
+}
+
+.eedi-status-none,
+.eedi-status-error {
+  background: hsl(207 45% 90%);
+}
+
+.eedi-status-error strong {
+  color: var(--e-error);
+}
+
+.eedi-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--e-border);
+  border-bottom: 1px solid var(--e-border);
+}
+
+.eedi-summary-grid > div {
+  padding: 16px 24px;
+}
+
+.eedi-summary-grid > div + div {
+  border-left: 1px solid var(--e-border);
+}
+
+.eedi-summary-grid dt {
+  font-size: 0.875rem;
+}
+
+.eedi-summary-grid dd {
+  margin-top: 4px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.eedi-chart-wrap {
+  padding: 16px;
+}
+
+.eedi-chart {
+  min-height: 300px;
+  min-width: 0;
+}
+
+.eedi-chart > svg {
+  display: block;
+  max-width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.eedi-app .eedi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 0;
+  margin-top: 8px;
+  list-style: none;
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+}
+
+.eedi-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eedi-hatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid hsl(222 64% 38% / 0.3);
+  background: repeating-linear-gradient(45deg, hsl(222 64% 38% / 0.3) 0 2px, transparent 2px 5px);
+}
+
+.eedi-app .eedi-chart-readout {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--e-border);
+  font-size: 0.875rem;
+}
+
+.eedi-message {
+  padding: 16px;
+  border: 1px solid var(--e-border);
+  border-radius: 8px;
+  background: var(--e-card);
+  font-size: 0.875rem;
+}
+
+.eedi-message h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.eedi-message ul {
+  margin-top: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.eedi-message-error {
+  border-color: var(--e-error);
+  color: var(--e-error);
+}
+
+.eedi-breakdown {
+  display: grid;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.eedi-breakdown-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.eedi-breakdown-toolbar .eedi-hint {
+  margin-top: 4px;
+}
+
+.eedi-detail-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eedi-card {
+  padding: 20px 24px;
+}
+
+.eedi-app .eedi-card > h2 {
+  margin-bottom: 12px;
+}
+
+.eedi-calc-head,
+.eedi-calc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(140px, 0.45fr) minmax(0, 1fr);
+  gap: 8px 24px;
+}
+
+.eedi-calc-head {
+  padding: 10px 12px;
+  background: var(--e-bg);
+  color: var(--e-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.eedi-calc-head > span:nth-child(2) {
+  text-align: left;
+}
+
+.eedi-calc-row {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--e-border);
+}
+
+.eedi-calc-row:last-child {
+  border-bottom: 0;
+}
+
+.eedi-calc-strong {
+  background: hsl(207 55% 95%);
+  border-radius: 4px;
+}
+
+.eedi-calc-main {
+  min-width: 0;
+}
+
+.eedi-calc-main h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.eedi-app .eedi-formula,
+.eedi-substitution p {
+  margin-top: 4px;
+  font-family: var(--eedi-font-mono), "IBM Plex Mono", Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--e-muted);
+  overflow-wrap: anywhere;
+}
+
+.eedi-substitution {
+  margin-top: 6px;
+}
+
+.eedi-substitution summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--e-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.eedi-substitution > div {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: var(--e-bg);
+  border-radius: 4px;
+}
+
+.eedi-calc-value {
+  text-align: left;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.eedi-calc-unit {
+  display: block;
+  color: var(--e-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.eedi-calc-strong .eedi-calc-value {
+  font-weight: 700;
+}
+
+.eedi-explanation {
+  color: var(--e-fg);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.eedi-app .eedi-empty {
+  padding: 24px;
+  border: 1px dashed var(--e-input);
+  color: var(--e-muted);
+  font-size: 0.875rem;
+}
+
+.eedi-footer {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--e-border);
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+}
+
+.eedi-app .eedi-mobile-result {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .eedi-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eedi-results {
+    position: static;
+  }
+
+  .eedi-content {
+    padding-bottom: 112px;
+  }
+
+  .eedi-app .eedi-mobile-result {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--e-primary);
+    background: var(--e-card);
+    color: var(--e-fg);
+    text-align: left;
+  }
+
+  .eedi-mobile-result > .eedi-num {
+    font-size: 1.75rem;
+    font-weight: 500;
+  }
+
+  .eedi-mobile-result > span:nth-child(2) {
+    flex: 1;
+    font-size: 0.875rem;
+  }
+
+  .eedi-mobile-result small {
+    display: block;
+    color: var(--e-muted);
+  }
+}
+
+@media (max-width: 767px) {
+  .eedi-header-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    padding: 10px 16px 0;
+  }
+
+  .eedi-app .eedi-logo {
+    height: 36px;
+  }
+
+  .eedi-app .eedi-logo {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .eedi-actions {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .eedi-app .eedi-actions .eedi-button {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 0.8125rem;
+  }
+
+  .eedi-nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    min-height: 40px;
+    margin-top: 8px;
+    border-top: 1px solid var(--e-border);
+  }
+
+  .eedi-content {
+    padding: 20px 12px 112px;
+  }
+
+  .eedi-app h1 {
+    font-size: 1.4rem;
+  }
+
+  .eedi-section,
+  .eedi-card {
+    padding: 16px;
+  }
+
+  .eedi-advanced {
+    padding: 0 16px;
+  }
+
+  .eedi-calc-head {
+    display: none;
+  }
+
+  .eedi-calc-value {
+    text-align: right;
+  }
+
+  .eedi-calc-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 0;
+    gap: 8px 12px;
+  }
+
+  .eedi-calc-strong {
+    padding: 14px 8px;
+  }
+
+  .eedi-explanation {
+    grid-column: 1 / -1;
+  }
+
+  .eedi-summary-top,
+  .eedi-status,
+  .eedi-summary-grid > div {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .eedi-app .eedi-button-quiet > span {
+    display: none;
+  }
+
+  .eedi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  @page eedi-print {
+    size: A4;
+    margin: 12mm;
+  }
+
+  .eedi-app {
+    page: eedi-print;
+    background: #fff;
+  }
+
+  .eedi-header,
+  .eedi-form-card,
+  .eedi-breakdown-toolbar,
+  .eedi-mobile-result {
+    display: none !important;
+  }
+
+  .eedi-layout {
+    display: block;
+  }
+
+  .eedi-results {
+    position: static;
+  }
+
+  .eedi-calc-row {
+    break-inside: avoid;
+  }
+
+  .eedi-substitution > div {
+    display: block;
+  }
+}

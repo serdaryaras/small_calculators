@@ -21,6 +21,15 @@ Open [http://localhost:3000](http://localhost:3000)
 - `src/components/ice-power/` — calculator, report, and scoped styles
 - `src/lib/ice-power/calculation.ts` — calculations, formatting, and validation
 
+## EEDI calculator
+
+`/eedi` calculates attained and required EEDI for Phase 3 in Turkish. Each calculation step, limit calculation, and correction factor includes its formula, expandable numerical substitution, and an explanation. A PDF report includes the same inputs and explanations.
+
+- `src/app/eedi/page.tsx` — subpage and fonts
+- `src/components/eedi/` — calculator interface
+- `src/lib/eedi/phase3.ts` — calculations and validation
+- `src/lib/eedi/explanations.ts` — calculation details and explanations
+
 ## Add a new calculator
 
 1. **`src/lib/tools.ts`** — add a new entry:
