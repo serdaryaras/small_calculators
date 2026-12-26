@@ -376,7 +376,14 @@ function calculateEedi(input: EediInput) {
   ) {
     errors.push("Geçerli MCR değerine sahip en az bir ana makine girin.");
   }
-  const fuelSpecs = [...(electricPropulsion ? [] : input.mainEngines), input.aux];
+  const fuelSpecs: FuelSpec[] = [
+    ...(dieselElectric
+      ? [input.mainEngines[0] ?? input.aux]
+      : electricPropulsion
+        ? []
+        : input.mainEngines),
+    input.aux,
+  ];
   if (
     fuelSpecs.some((engine2) =>
       engine2.dualFuel
