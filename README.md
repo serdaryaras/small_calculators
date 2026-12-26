@@ -13,6 +13,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000)
 
+## Ice power calculator
+
+`/ice-power` calculates the minimum engine power for ice-class ships according to Bureau Veritas NR467, Pt F, Ch 8, Sec 1, [3.1]. The Turkish interface calculates both UIWL and LIWL, shows intermediate values, and provides a printable report. ICE CLASS ID has no minimum power requirement.
+
+- `src/app/ice-power/page.tsx` — subpage and fonts
+- `src/components/ice-power/` — calculator, report, and scoped styles
+- `src/lib/ice-power/calculation.ts` — calculations, formatting, and validation
+
 ## Add a new calculator
 
 1. **`src/lib/tools.ts`** — add a new entry:

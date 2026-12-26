@@ -47,6 +47,14 @@ export const tools: Tool[] = [
     category: "Mechanical",
   },
   {
+    id: "ice-power",
+    title: "Buz Sınıfı Güç Hesabı",
+    description:
+      "Buz sınıfı gemiler için gerekli en küçük makine gücü — BV NR467, UIWL ve LIWL draftları.",
+    href: "/ice-power",
+    category: "Maritime",
+  },
+  {
     id: "example-calc",
     title: "Example Calculator",
     description: "Template page for new tools. Copy this to build your own calculator.",
