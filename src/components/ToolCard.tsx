@@ -50,6 +50,14 @@ export function ToolCard({ tool }: Props) {
     );
   }
 
+  if (tool.standalone) {
+    return (
+      <a href={tool.href} className={className}>
+        {content}
+      </a>
+    );
+  }
+
   return (
     <Link href={tool.href} className={className}>
       {content}
