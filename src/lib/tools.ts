@@ -19,7 +19,7 @@ export const tools: Tool[] = [
   {
     id: "eedi",
     title: "EEDI Calculator",
-    description: "Attained & required EEDI — Phase 3 (ships from 1 Jan 2025), MEPC.308(73).",
+    description: "Ulaşılan ve gerekli EEDI — Faz 3, açıklamalı adım adım hesap (MEPC.364(79)).",
     href: "/eedi",
     category: "Maritime",
   },
