@@ -4652,3 +4652,29 @@ body:has(.ice-power) > main {
     display: flex !important;
   }
 }
+
+/* Preserve fallback metrics while local fonts are loading. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0.00%;
+  size-adjust: 98.70%;
+}
+@font-face {
+  font-family: "Spline Sans Mono Fallback";
+  src: local("Arial");
+  ascent-override: 71.59%;
+  descent-override: 17.57%;
+  line-gap-override: 0.00%;
+  size-adjust: 134.59%;
+}
+@font-face {
+  font-family: "STIX Two Text Fallback";
+  src: local("Times New Roman");
+  ascent-override: 72.67%;
+  descent-override: 22.70%;
+  line-gap-override: 23.84%;
+  size-adjust: 104.86%;
+}
