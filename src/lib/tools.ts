@@ -6,6 +6,8 @@ export type Tool = {
   category?: string;
   /** Set true for external Vercel projects; href must be a full URL */
   external?: boolean;
+  /** Load a standalone static calculator with a full page navigation */
+  standalone?: boolean;
   /** Show as disabled on the home page when not ready yet */
   disabled?: boolean;
 };
@@ -25,10 +27,11 @@ export const tools: Tool[] = [
   },
   {
     id: "tank-capacities",
-    title: "Tank Capacities",
+    title: "Ship Tank Capacity",
     description:
-      "Dirty oil, wastewater & garbage — same UI and method as tank-cap / 02b-Tanklarv2.",
+      "Fuel tank capacity for ship projects: HFO and MGO/MDO volume, voyage duration and daily consumption, plus sludge, bilge, water and waste tanks.",
     href: "/tank-capacities",
+    standalone: true,
     category: "Mechanical",
   },
   {

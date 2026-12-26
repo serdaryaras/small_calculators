@@ -13,6 +13,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000)
 
+## Ship tank capacity
+
+`/tank-capacities` serves the Ship Tank Capacity calculator, replacing the previous Tank Capacities calculator. It calculates fuel requirements and other vessel tanks, saves the project in the browser, and provides a printable report.
+
+- `/tank-capacities` — fuel tank
+- `/tank-capacities/other-tanks` — other tanks
+- `/tank-capacities/diger-tanklar` — redirects to other tanks
+
+The calculator runs entirely in the browser. Its HTML, compiled JavaScript, styles, and images are in `public/marine-fuel-planner/`. Next.js rewrites serve these files on Vercel without additional functions or environment variables.
+
 ## Ice power calculator
 
 `/ice-power` calculates the minimum engine power for ice-class ships according to Bureau Veritas NR467, Pt F, Ch 8, Sec 1, [3.1]. The Turkish interface calculates both UIWL and LIWL, shows intermediate values, and provides a printable report. ICE CLASS ID has no minimum power requirement.
