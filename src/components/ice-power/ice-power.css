@@ -4645,3 +4645,10 @@ body:has(.ice-power) > main {
     right: 0.5rem;
   }
 }
+
+/* The hub hides headers when printing; keep the calculator's report header. */
+@media print {
+  .ice-power [data-testid="print-report"] > header {
+    display: flex !important;
+  }
+}
