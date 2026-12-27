@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ParameterField, ParameterSection, SectionToneProvider } from "@/components/ParameterField";
 import { ToolLayout } from "@/components/ToolLayout";
 import {
@@ -8,6 +8,7 @@ import {
   fmtFlow,
   fmtVelocity,
   solvePipeFlow,
+  type PipeFlowResult,
   type PipeFlowField,
 } from "@/lib/pipe-flow/calculation";
 import { PIPE_FLOW_PARAMS as P } from "@/lib/pipe-flow/parameters";
@@ -17,6 +18,8 @@ const inputClass =
 
 const readOnlyClass =
   "w-full rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/5 px-3 py-2 text-sm font-semibold tabular-nums text-[var(--accent)]";
+
+type SavedCalculation = Extract<PipeFlowResult, { ok: true }> & { id: number };
 
 const SOLVE_OPTIONS: { id: PipeFlowField; label: string }[] = [
   { id: "flowM3H", label: "Q (flow rate)" },
@@ -32,6 +35,7 @@ function FlowInput({
   unit,
   readOnly,
   readOnlyDisplay,
+  onCommit,
 }: {
   name: string;
   description: string;
@@ -40,6 +44,7 @@ function FlowInput({
   unit: string;
   readOnly?: boolean;
   readOnlyDisplay?: string;
+  onCommit?: () => void;
 }) {
   return (
     <ParameterField
@@ -57,6 +62,10 @@ function FlowInput({
             step="any"
             placeholder="—"
             onChange={(e) => onChange(e.target.value)}
+            onBlur={onCommit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") onCommit?.();
+            }}
           />
         )
       }
@@ -75,10 +84,55 @@ export function PipeFlowCalculator() {
     [solveFor, flowStr, diameterStr, velocityStr],
   );
 
+  const [history, setHistory] = useState<SavedCalculation[]>([]);
+  const historyRef = useRef<SavedCalculation[]>([]);
+  const editing = useRef(false);
+
+  const saveCurrent = () => {
+    if (!result.ok) return;
+    const previous = historyRef.current[historyRef.current.length - 1];
+    if (
+      previous &&
+      previous.flowM3H === result.flowM3H &&
+      previous.diameterMm === result.diameterMm &&
+      previous.velocityMs === result.velocityMs
+    ) {
+      return;
+    }
+    const next = [
+      ...historyRef.current,
+      { ...result, id: historyRef.current.length + 1 },
+    ];
+    historyRef.current = next;
+    setHistory(next);
+  };
+
+  const commitCurrent = () => {
+    saveCurrent();
+    editing.current = false;
+  };
+
+  const changeInput = (setter: (v: string) => void, value: string) => {
+    // Save once per edit so intermediate keystrokes do not fill the history.
+    if (!editing.current) {
+      saveCurrent();
+      editing.current = true;
+    }
+    setter(value);
+  };
+
+  const changeSolveFor = (next: PipeFlowField) => {
+    commitCurrent();
+    setSolveFor(next);
+  };
+
   const reset = () => {
     setFlowStr("");
     setDiameterStr("");
     setVelocityStr("");
+    historyRef.current = [];
+    editing.current = false;
+    setHistory([]);
   };
 
   const solvedDisplay = result.ok
@@ -125,7 +179,7 @@ export function PipeFlowCalculator() {
                     name="solve-for"
                     className="sr-only"
                     checked={solveFor === opt.id}
-                    onChange={() => setSolveFor(opt.id)}
+                    onChange={() => changeSolveFor(opt.id)}
                   />
                   {opt.label}
                 </label>
@@ -145,7 +199,8 @@ export function PipeFlowCalculator() {
             description={P.flowM3H.description}
             unit={P.flowM3H.unit}
             value={flowStr}
-            onChange={setFlowStr}
+            onChange={(value) => changeInput(setFlowStr, value)}
+            onCommit={commitCurrent}
             readOnly={solveFor === "flowM3H"}
             readOnlyDisplay={solvedDisplay?.flowM3H}
           />
@@ -154,7 +209,8 @@ export function PipeFlowCalculator() {
             description={P.diameterMm.description}
             unit={P.diameterMm.unit}
             value={diameterStr}
-            onChange={setDiameterStr}
+            onChange={(value) => changeInput(setDiameterStr, value)}
+            onCommit={commitCurrent}
             readOnly={solveFor === "diameterMm"}
             readOnlyDisplay={solvedDisplay?.diameterMm}
           />
@@ -163,7 +219,8 @@ export function PipeFlowCalculator() {
             description={P.velocityMs.description}
             unit={P.velocityMs.unit}
             value={velocityStr}
-            onChange={setVelocityStr}
+            onChange={(value) => changeInput(setVelocityStr, value)}
+            onCommit={commitCurrent}
             readOnly={solveFor === "velocityMs"}
             readOnlyDisplay={solvedDisplay?.velocityMs}
           />
@@ -202,6 +259,41 @@ export function PipeFlowCalculator() {
             <p className="text-sm text-[var(--muted)]">Result</p>
             <p className="mt-1 text-sm text-[var(--muted)]">{result.message}</p>
           </>
+        )}
+
+        {history.length > 0 && (
+          <div className="mt-4 border-t border-[var(--card-border)] pt-4">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-sm font-semibold">Calculation history</h2>
+              <p className="text-xs text-[var(--muted)]">Use Reset to clear all calculations.</p>
+            </div>
+            <table className="w-full table-fixed text-left text-xs tabular-nums sm:text-sm">
+              <thead>
+                <tr className="border-b border-[var(--card-border)] text-[var(--muted)]">
+                  <th scope="col" className="w-8 py-2 pr-1 font-medium sm:w-10">#</th>
+                  <th scope="col" className="px-1 py-2 font-medium">Q (m³/h)</th>
+                  <th scope="col" className="px-1 py-2 font-medium">d (mm)</th>
+                  <th scope="col" className="px-1 py-2 font-medium">v (m/s)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...history].reverse().map((entry) => (
+                  <tr key={entry.id} className="border-b border-[var(--card-border)] last:border-b-0">
+                    <td className="py-2 pr-1 text-[var(--muted)]">{entry.id}</td>
+                    <td className={`break-words px-1 py-2 ${entry.solved === "flowM3H" ? "font-semibold text-[var(--accent)]" : ""}`}>
+                      {fmtFlow(entry.flowM3H)}
+                    </td>
+                    <td className={`break-words px-1 py-2 ${entry.solved === "diameterMm" ? "font-semibold text-[var(--accent)]" : ""}`}>
+                      {fmtDiameter(entry.diameterMm)}
+                    </td>
+                    <td className={`break-words px-1 py-2 ${entry.solved === "velocityMs" ? "font-semibold text-[var(--accent)]" : ""}`}>
+                      {fmtVelocity(entry.velocityMs)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </ToolLayout>
