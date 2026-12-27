@@ -64,17 +64,17 @@ export const CONSTANTS = {
 };
 
 export const FIELDS: Record<FieldKey, { unit: string; description: string }> = {
-  L: { unit: "m", description: "Dikmeler arası boy, UIWL’de" },
-  B: { unit: "m", description: "En büyük genişlik, UIWL’de" },
-  Dp: { unit: "m", description: "Pervane çapı" },
-  HM: { unit: "m", description: "Kanaldaki kırık buz kalınlığı" },
+  L: { unit: "m", description: "Length between perpendiculars at UIWL" },
+  B: { unit: "m", description: "Maximum breadth at UIWL" },
+  Dp: { unit: "m", description: "Propeller diameter" },
+  HM: { unit: "m", description: "Brash ice thickness in the channel" },
   T: { unit: "m", description: "Draft" },
-  LBow: { unit: "m", description: "Baş bölümün boyu" },
-  LPar: { unit: "m", description: "Paralel gövde boyu" },
-  Awf: { unit: "m²", description: "Baş bölümün su hattı alanı" },
-  alpha: { unit: "°", description: "B/4’te su hattı açısı" },
-  phi1: { unit: "°", description: "Merkez hattında baş bodoslama açısı" },
-  phi2: { unit: "°", description: "B/4’te baş eğim açısı" },
+  LBow: { unit: "m", description: "Length of the bow" },
+  LPar: { unit: "m", description: "Length of the parallel midbody" },
+  Awf: { unit: "m²", description: "Waterline area of the bow" },
+  alpha: { unit: "°", description: "Waterline angle at B/4" },
+  phi1: { unit: "°", description: "Stem angle at the centreline" },
+  phi2: { unit: "°", description: "Bow angle at B/4" },
 };
 
 export const SHIP_FIELDS: ("L" | "B" | "Dp")[] = ["L", "B", "Dp"];
@@ -163,11 +163,11 @@ export function calculateIcePower(
 export type IcePowerResult = ReturnType<typeof calculateIcePower>;
 
 export function formatNumber(value: number, digits = 0) {
-  return value.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 export function formatInput(value: number) {
-  return value.toLocaleString("tr-TR", { maximumFractionDigits: 10 });
+  return value.toLocaleString("en-US", { maximumFractionDigits: 10 });
 }
 
 export function defaultIceThickness(iceClass: CalculatedIceClass) {
@@ -180,23 +180,23 @@ export function parseNumber(value: string): number | null {
 }
 
 export function decimalHint(value: string): string | null {
-  if (!/^[1-9]\d{0,2}\.\d{3}$/.test(value.trim())) return null;
+  if (!/^[1-9]\d{0,2},\d{3}$/.test(value.trim())) return null;
   const parsed = parseNumber(value);
-  return parsed === null ? null : `${formatInput(parsed)} olarak okundu. Binlik ayırıcı kullanmayın.`;
+  return parsed === null ? null : `Interpreted as ${formatInput(parsed)}. Do not use thousands separators.`;
 }
 
 export function validateField(key: FieldKey, value: string): string | null {
-  if (value.trim() === "") return "Değer girin.";
+  if (value.trim() === "") return "Enter a value.";
   const parsed = parseNumber(value);
-  if (parsed === null) return "Geçerli bir sayı girin (örnek: 12,5).";
+  if (parsed === null) return "Enter a valid number (for example: 12.5).";
   if (key === "alpha") {
-    return parsed > 0 && parsed < 90 ? null : "0° ile 90° arasında olmalı (sınırlar hariç).";
+    return parsed > 0 && parsed < 90 ? null : "Must be between 0° and 90° (exclusive).";
   }
   if (key === "phi1" || key === "phi2") {
-    return parsed > 0 && parsed <= 90 ? null : "0°’den büyük, en fazla 90° olmalı.";
+    return parsed > 0 && parsed <= 90 ? null : "Must be greater than 0° and no more than 90°.";
   }
-  if (parsed <= 0) return "Sıfırdan büyük olmalı.";
-  if (parsed > 1_000_000) return "Değer çok büyük; birimi kontrol edin.";
+  if (parsed <= 0) return "Must be greater than zero.";
+  if (parsed > 1_000_000) return "Value is too large; check the unit.";
   return null;
 }
 
@@ -254,7 +254,7 @@ export function evaluateIcePower(form: IcePowerForm): Evaluation {
   if (!Number.isFinite(result.uiwl.P) || !Number.isFinite(result.liwl.P)) {
     return {
       status: "invalid",
-      errors: [{ id: "L", key: "L", message: "Bu ölçülerle sonuç hesaplanamıyor; değerleri kontrol edin." }],
+      errors: [{ id: "L", key: "L", message: "A result cannot be calculated with these dimensions; check the values." }],
     };
   }
   return { status: "ok", result };

@@ -216,7 +216,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {current.action}
               <button
                 type="button"
-                aria-label="Kapat"
+                aria-label="Close"
                 onClick={() => {
                   setCurrent(null);
                   setPaused(false);

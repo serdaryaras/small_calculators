@@ -21,7 +21,7 @@ export const tools: Tool[] = [
   {
     id: "eedi",
     title: "EEDI Calculator",
-    description: "Ulaşılan ve gerekli EEDI — Faz 3, açıklamalı adım adım hesap (MEPC.364(79)).",
+    description: "Attained and required EEDI — Phase 3, step-by-step calculation with explanations (MEPC.364(79)).",
     href: "/eedi",
     category: "Maritime",
   },
@@ -51,9 +51,9 @@ export const tools: Tool[] = [
   },
   {
     id: "ice-power",
-    title: "Buz Sınıfı Güç Hesabı",
+    title: "Ice-Class Engine Power",
     description:
-      "Buz sınıfı gemiler için gerekli en küçük makine gücü — BV NR467, UIWL ve LIWL draftları.",
+      "Minimum engine power required for ice-class ships — BV NR467, UIWL and LIWL drafts.",
     href: "/ice-power",
     category: "Maritime",
   },
