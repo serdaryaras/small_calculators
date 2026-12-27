@@ -9,26 +9,35 @@ body:has(.eedi-app) > main {
 }
 
 body:has(.eedi-app) {
-  background: hsl(208 38% 95%);
+  background: hsl(165 14% 92%);
 }
 
 .eedi-app {
-  --e-bg: hsl(208 38% 95%);
-  --e-fg: hsl(222 48% 15%);
-  --e-border: hsl(213 27% 84%);
-  --e-card: hsl(210 50% 99%);
-  --e-primary: hsl(222 64% 38%);
-  --e-deep: hsl(223 66% 23%);
-  --e-muted: hsl(218 22% 38%);
-  --e-input: hsl(214 22% 62%);
-  --e-error: hsl(6 62% 42%);
+  --e-bg: hsl(165 14% 92%);
+  --e-fg: hsl(188 42% 12%);
+  --e-border: hsl(172 12% 80%);
+  --e-card: hsl(150 20% 98%);
+  --e-primary: hsl(188 58% 20%);
+  --e-deep: hsl(189 52% 13%);
+  --e-muted: hsl(188 14% 36%);
+  --e-input: hsl(180 10% 55%);
+  --e-error: hsl(8 66% 40%);
+  --e-secondary: hsl(168 14% 87%);
+  --e-card-border: hsl(172 12% 82%);
+  --e-primary-fg: hsl(150 25% 97%);
+  --e-panel-line: hsl(187 28% 27%);
+  --e-panel-muted: hsl(172 18% 72%);
+  --e-signal: hsl(12 62% 42%);
+  --e-signal-panel: hsl(21 88% 71%);
   min-height: 100dvh;
   background: var(--e-bg);
   color: var(--e-fg);
-  font-family: var(--eedi-font-sans), "Archivo", sans-serif;
+  font-family: var(--ice-font-sans), "Archivo", "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.5;
   color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .eedi-app *,
@@ -48,17 +57,19 @@ body:has(.eedi-app) {
 }
 
 .eedi-app h1 {
-  font-size: 1.75rem;
+  font-size: 1.875rem;
   line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.012em;
   font-stretch: 116%;
 }
 
 .eedi-app h2 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   line-height: 1.4;
   font-weight: 600;
+  letter-spacing: -0.012em;
+  font-stretch: 116%;
 }
 
 .eedi-app button,
@@ -82,34 +93,35 @@ body:has(.eedi-app) {
 }
 
 .eedi-app :focus-visible {
-  outline: 2px solid hsl(201 78% 42%);
+  outline: 2px solid hsl(188 58% 26%);
   outline-offset: 2px;
 }
 
 .eedi-num,
 .eedi-app .eedi-control input {
-  font-family: var(--eedi-font-mono), "IBM Plex Mono", Menlo, monospace;
+  font-family: var(--ice-font-mono), "Spline Sans Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .eedi-header {
-  background: #fff;
+  background: var(--e-card);
   border-bottom: 1px solid var(--e-border);
 }
 
 .eedi-header-inner {
-  max-width: 1320px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 20px 32px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  min-height: 68px;
+  justify-content: space-between;
+  gap: 16px 32px;
 }
 
 .eedi-app .eedi-logo {
   display: block;
-  height: 44px;
+  height: 56px;
   width: auto;
   background: transparent;
   border: 0;
@@ -118,23 +130,19 @@ body:has(.eedi-app) {
 
 .eedi-nav {
   display: flex;
-  align-items: stretch;
-  align-self: stretch;
-  gap: 20px;
-  flex: 1;
+  align-items: center;
   font-size: 0.875rem;
 }
 
-.eedi-nav a,
-.eedi-nav span {
-  display: flex;
+.eedi-nav a {
+  display: inline-flex;
   align-items: center;
-}
-
-.eedi-nav span {
-  font-weight: 600;
-  color: var(--e-primary);
-  border-bottom: 3px solid var(--e-primary);
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .eedi-actions {
@@ -148,25 +156,27 @@ body:has(.eedi-app) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 8px 14px;
-  border: 1px solid var(--e-primary);
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #0000001a;
   border-radius: 6px;
-  background: var(--e-card);
-  color: var(--e-primary);
+  background: transparent;
+  color: var(--e-fg);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
+  transition: background-color 0.15s;
 }
 
 .eedi-app .eedi-button:hover:not(:disabled) {
-  background: hsl(207 45% 94%);
+  background: var(--e-secondary);
 }
 
 .eedi-app .eedi-button-primary {
   background: var(--e-primary);
-  color: #fff;
+  border-color: hsl(188 58% 12%);
+  color: var(--e-primary-fg);
 }
 
 .eedi-app .eedi-button-primary:hover:not(:disabled) {
@@ -174,45 +184,45 @@ body:has(.eedi-app) {
 }
 
 .eedi-app .eedi-button-quiet {
-  border-color: transparent;
+  border-color: #0000001a;
   background: transparent;
 }
 
 .eedi-content {
-  max-width: 1320px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 32px 24px 64px;
+  padding: 28px 32px 48px;
 }
 
 .eedi-app .eedi-intro {
-  margin: 10px 0 24px;
+  margin: 0 0 28px;
   max-width: 80ch;
   color: var(--e-muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  line-height: 1.625;
 }
 
 .eedi-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(370px, 440px);
+  gap: 40px;
 }
 
 .eedi-form-card,
 .eedi-card {
   min-width: 0;
-  background: var(--e-card);
-  border: 1px solid var(--e-border);
-  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
 
 .eedi-form-card {
   align-self: start;
-  overflow: hidden;
 }
 
 .eedi-section {
-  padding: 20px 24px;
-  border-top: 1px solid var(--e-border);
+  padding: 0 0 36px;
+  border-top: 0;
 }
 
 .eedi-section:first-child {
@@ -226,7 +236,7 @@ body:has(.eedi-app) {
 .eedi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 16px;
+  gap: 20px 24px;
 }
 
 .eedi-full {
@@ -243,8 +253,8 @@ body:has(.eedi-app) {
 .eedi-field > label,
 .eedi-radio legend {
   color: var(--e-muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 400;
   line-height: 1.4;
 }
 
@@ -270,12 +280,14 @@ body:has(.eedi-app) {
 
 .eedi-app .eedi-control:focus-within,
 .eedi-app .eedi-control:focus-visible {
-  outline: 2px solid hsl(201 78% 42%);
-  outline-offset: 1px;
+  outline: none;
+  border-color: hsl(188 58% 26%);
+  box-shadow: 0 0 0 2px hsl(188 58% 26% / 0.25);
 }
 
 .eedi-app .eedi-control[data-invalid="true"] {
   border-color: var(--e-error);
+  background: hsl(14 52% 91% / 0.4);
 }
 
 .eedi-app .eedi-control input {
@@ -288,6 +300,8 @@ body:has(.eedi-app) {
   color: var(--e-fg);
   outline: none;
   font-size: 16px;
+  font-weight: 500;
+  text-align: right;
 }
 
 .eedi-app .eedi-text,
@@ -340,24 +354,26 @@ body:has(.eedi-app) {
 
 .eedi-switch {
   position: relative;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 24px;
-  border: 1px solid var(--e-input);
+  flex: 0 0 36px;
+  width: 36px;
+  height: 20px;
+  margin-top: 2px;
+  border: 2px solid transparent;
   border-radius: 999px;
-  background: hsl(208 35% 92%);
+  background: var(--e-input);
   transition: background 0.15s;
 }
 
 .eedi-switch::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 0;
+  left: 0;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  background: var(--e-muted);
+  border-radius: 999px;
+  background: var(--e-bg);
+  box-shadow: 0 1px 2px #0003;
   transition: transform 0.15s;
 }
 
@@ -368,11 +384,11 @@ body:has(.eedi-app) {
 
 .eedi-toggle input:checked + .eedi-switch::after {
   transform: translateX(16px);
-  background: #fff;
+  background: var(--e-bg);
 }
 
 .eedi-toggle input:focus-visible + .eedi-switch {
-  outline: 2px solid hsl(201 78% 42%);
+  outline: 2px solid hsl(188 58% 26%);
   outline-offset: 2px;
 }
 
@@ -450,7 +466,7 @@ body:has(.eedi-app) {
 }
 
 .eedi-radio label + label {
-  border-left: 1px solid var(--e-input);
+  border-left: 1px solid var(--e-border);
 }
 
 .eedi-radio input {
@@ -469,22 +485,24 @@ body:has(.eedi-app) {
   padding: 6px 8px;
   text-align: center;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
+  background: var(--e-card);
+  color: var(--e-fg);
 }
 
 .eedi-radio input:checked + span {
   background: var(--e-primary);
-  color: #fff;
+  color: var(--e-primary-fg);
 }
 
 .eedi-radio input:focus-visible + span {
-  outline: 2px solid hsl(201 78% 42%);
+  outline: 2px solid hsl(188 58% 26%);
   outline-offset: -3px;
 }
 
 .eedi-advanced {
   border-top: 1px solid var(--e-border);
-  padding: 0 24px;
+  padding: 0;
 }
 
 .eedi-advanced > summary {
@@ -521,7 +539,7 @@ body:has(.eedi-app) {
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 3px;
-  background: hsl(207 45% 90%);
+  background: var(--e-secondary);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -564,32 +582,33 @@ body:has(.eedi-app) {
 }
 
 .eedi-summary {
-  overflow: hidden;
-  border: 1px solid var(--e-deep);
-  border-radius: 8px;
-  background: var(--e-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .eedi-summary-top {
-  padding: 20px 24px;
+  padding: 24px 24px 0;
   background: var(--e-deep);
-  color: #fff;
+  color: var(--e-primary-fg);
+  border-radius: 8px 8px 0 0;
 }
 
 .eedi-app .eedi-attained {
   margin-top: 8px;
-  font-size: 4rem;
-  line-height: 1;
+  font-family: var(--ice-font-mono), "Spline Sans Mono", ui-monospace, monospace;
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 1.15;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 
 .eedi-app .eedi-summary-unit {
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 0.875rem;
-  opacity: 0.85;
+  color: var(--e-panel-muted);
 }
 
 .eedi-status {
@@ -598,61 +617,73 @@ body:has(.eedi-app) {
   justify-content: space-between;
   align-items: center;
   gap: 4px 16px;
-  padding: 12px 24px;
+  padding: 12px 24px 16px;
   font-size: 0.875rem;
+  background: var(--e-deep);
+  color: var(--e-panel-muted);
 }
 
 .eedi-status strong {
-  font-size: 1.0625rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--e-signal-panel);
 }
 
 .eedi-status-pass {
-  background: hsl(207 55% 91%);
-  color: hsl(172 72% 20%);
+  background: var(--e-deep);
 }
 
 .eedi-status-fail {
-  background: hsl(42 80% 91%);
-  color: var(--e-error);
+  background: var(--e-deep);
 }
 
 .eedi-status-none,
 .eedi-status-error {
-  background: hsl(207 45% 90%);
+  background: var(--e-deep);
 }
 
 .eedi-status-error strong {
-  color: var(--e-error);
+  color: var(--e-signal-panel);
 }
 
 .eedi-summary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-top: 1px solid var(--e-border);
-  border-bottom: 1px solid var(--e-border);
+  padding: 0 24px 24px;
+  background: var(--e-deep);
+  color: var(--e-primary-fg);
+  border-radius: 0 0 8px 8px;
 }
 
 .eedi-summary-grid > div {
-  padding: 16px 24px;
+  padding: 16px 16px 0 0;
+  border-top: 1px solid var(--e-panel-line);
 }
 
 .eedi-summary-grid > div + div {
-  border-left: 1px solid var(--e-border);
+  padding-left: 16px;
+  border-left: 0;
 }
 
 .eedi-summary-grid dt {
   font-size: 0.875rem;
+  color: var(--e-panel-muted);
 }
 
 .eedi-summary-grid dd {
   margin-top: 4px;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-family: var(--ice-font-mono), "Spline Sans Mono", ui-monospace, monospace;
+  font-size: 1.125rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .eedi-chart-wrap {
+  margin-top: 20px;
   padding: 16px;
+  border: 1px solid var(--e-card-border);
+  border-radius: 8px;
+  background: var(--e-card);
 }
 
 .eedi-chart {
@@ -687,8 +718,8 @@ body:has(.eedi-app) {
 .eedi-hatch {
   width: 14px;
   height: 14px;
-  border: 1px solid hsl(222 64% 38% / 0.3);
-  background: repeating-linear-gradient(45deg, hsl(222 64% 38% / 0.3) 0 2px, transparent 2px 5px);
+  border: 1px solid hsl(188 58% 20% / 0.3);
+  background: repeating-linear-gradient(45deg, hsl(188 58% 20% / 0.3) 0 2px, transparent 2px 5px);
 }
 
 .eedi-app .eedi-chart-readout {
@@ -700,7 +731,8 @@ body:has(.eedi-app) {
 
 .eedi-message {
   padding: 16px;
-  border: 1px solid var(--e-border);
+  border: 1px solid var(--e-card-border);
+  border-left: 4px solid var(--e-signal);
   border-radius: 8px;
   background: var(--e-card);
   font-size: 0.875rem;
@@ -724,8 +756,10 @@ body:has(.eedi-app) {
 
 .eedi-breakdown {
   display: grid;
-  gap: 24px;
-  margin-top: 32px;
+  gap: 36px;
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid var(--e-border);
 }
 
 .eedi-breakdown-toolbar {
@@ -763,11 +797,11 @@ body:has(.eedi-app) {
 
 .eedi-calc-head {
   padding: 10px 12px;
-  background: var(--e-bg);
+  background: transparent;
   color: var(--e-muted);
   font-size: 0.75rem;
   font-weight: 600;
-  border-radius: 4px;
+  border-bottom: 1px solid var(--e-border);
 }
 
 .eedi-calc-head > span:nth-child(2) {
@@ -784,7 +818,7 @@ body:has(.eedi-app) {
 }
 
 .eedi-calc-strong {
-  background: hsl(207 55% 95%);
+  background: var(--e-card);
   border-radius: 4px;
 }
 
@@ -800,10 +834,10 @@ body:has(.eedi-app) {
 .eedi-app .eedi-formula,
 .eedi-substitution p {
   margin-top: 4px;
-  font-family: var(--eedi-font-mono), "IBM Plex Mono", Menlo, monospace;
-  font-size: 0.75rem;
+  font-family: var(--ice-font-serif), "STIX Two Text", "Times New Roman", serif;
+  font-size: 1rem;
   line-height: 1.6;
-  color: var(--e-muted);
+  color: var(--e-fg);
   overflow-wrap: anywhere;
 }
 
@@ -869,6 +903,71 @@ body:has(.eedi-app) {
   display: none;
 }
 
+
+.eedi-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-width: 0;
+}
+
+.eedi-app .eedi-reference {
+  margin-top: 4px;
+  color: var(--e-muted);
+  font-size: 0.875rem;
+}
+
+.eedi-app .eedi-nav a {
+  color: var(--e-muted);
+}
+
+.eedi-app .eedi-nav a:hover {
+  color: var(--e-fg);
+}
+
+.eedi-app .eedi-print-title {
+  display: none;
+}
+
+.eedi-app .eedi-control:not([data-invalid="true"]):hover {
+  border-color: hsl(188 58% 26%);
+}
+
+.eedi-radio input:not(:checked) + span:hover {
+  background: var(--e-secondary);
+}
+
+.eedi-advanced-title strong {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  font-stretch: 116%;
+}
+
+.eedi-app .eedi-summary-top > p:first-child {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--e-panel-muted);
+}
+
+.eedi-summary-grid > div:first-child dd {
+  color: var(--e-signal-panel);
+}
+
+.eedi-app .eedi-breakdown-toolbar h2 {
+  font-size: 1.5rem;
+}
+
+.eedi-chart-wrap svg text {
+  font-family: var(--ice-font-sans), "Archivo", "Segoe UI", sans-serif;
+}
+
+.eedi-chart-wrap svg text.eedi-num {
+  font-family: var(--ice-font-mono), "Spline Sans Mono", ui-monospace, monospace;
+}
+
 @media (max-width: 1023px) {
   .eedi-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -893,9 +992,9 @@ body:has(.eedi-app) {
     gap: 16px;
     padding: 12px 16px max(12px, env(safe-area-inset-bottom));
     border: 0;
-    border-top: 1px solid var(--e-primary);
-    background: var(--e-card);
-    color: var(--e-fg);
+    border-top: 0;
+    background: var(--e-deep);
+    color: var(--e-primary-fg);
     text-align: left;
   }
 
@@ -911,64 +1010,72 @@ body:has(.eedi-app) {
 
   .eedi-mobile-result small {
     display: block;
-    color: var(--e-muted);
+    color: var(--e-signal-panel);
   }
 }
 
 @media (max-width: 767px) {
   .eedi-header-inner {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0 12px;
-    padding: 10px 16px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px 16px;
+  }
+
+  .eedi-brand {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
   }
 
   .eedi-app .eedi-logo {
-    height: 36px;
-  }
-
-  .eedi-app .eedi-logo {
-    grid-row: 1;
-    grid-column: 1;
+    height: 48px;
   }
 
   .eedi-actions {
-    grid-row: 1;
-    grid-column: 2;
-    justify-content: flex-end;
-    gap: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .eedi-app .eedi-actions .eedi-button,
+  .eedi-nav a {
+    min-height: 44px;
   }
 
   .eedi-app .eedi-actions .eedi-button {
-    min-height: 38px;
-    padding: 6px 8px;
+    padding: 6px 10px;
+    gap: 6px;
     font-size: 0.8125rem;
   }
 
-  .eedi-nav {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    min-height: 40px;
-    margin-top: 8px;
-    border-top: 1px solid var(--e-border);
+  .eedi-nav a {
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 0.8125rem;
   }
 
   .eedi-content {
-    padding: 20px 12px 112px;
+    padding: 20px 16px 112px;
   }
 
   .eedi-app h1 {
-    font-size: 1.4rem;
+    flex: 1 1 100%;
+    font-size: 1.5rem;
   }
 
-  .eedi-section,
+  .eedi-section {
+    padding: 0 0 28px;
+  }
+
   .eedi-card {
-    padding: 16px;
+    padding: 0;
   }
 
   .eedi-advanced {
-    padding: 0 16px;
+    padding: 0;
   }
 
   .eedi-calc-head {
@@ -995,9 +1102,21 @@ body:has(.eedi-app) {
 
   .eedi-summary-top,
   .eedi-status,
-  .eedi-summary-grid > div {
-    padding-left: 16px;
-    padding-right: 16px;
+  .eedi-summary-grid {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (max-width: 639px) {
+  .eedi-brand > div {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .eedi-app h1 {
+    font-size: 1.875rem;
   }
 }
 
@@ -1029,6 +1148,31 @@ body:has(.eedi-app) {
     display: none !important;
   }
 
+  .eedi-app .eedi-print-title {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 600;
+    font-stretch: 116%;
+  }
+
+  .eedi-content {
+    padding: 0;
+    max-width: none;
+  }
+
+  .eedi-summary {
+    break-inside: avoid;
+  }
+
+  .eedi-summary-top,
+  .eedi-status,
+  .eedi-summary-grid {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
   .eedi-layout {
     display: block;
   }
@@ -1056,10 +1200,18 @@ body:has(.eedi-app) {
   size-adjust: 98.70%;
 }
 @font-face {
-  font-family: "IBM Plex Mono Fallback";
+  font-family: "Spline Sans Mono Fallback";
   src: local("Arial");
-  ascent-override: 76.16%;
-  descent-override: 20.43%;
+  ascent-override: 71.59%;
+  descent-override: 17.57%;
   line-gap-override: 0.00%;
   size-adjust: 134.59%;
+}
+@font-face {
+  font-family: "STIX Two Text Fallback";
+  src: local("Times New Roman");
+  ascent-override: 72.67%;
+  descent-override: 22.70%;
+  line-gap-override: 23.84%;
+  size-adjust: 104.86%;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fontClasses } from "@/fonts/eedi";
+import { fontClasses } from "@/fonts/calculator";
 import { EediCalculator } from "@/components/eedi/EediCalculator";
 
 export const metadata: Metadata = {

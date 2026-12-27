@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fontClasses } from "@/fonts/ice-power";
+import { fontClasses } from "@/fonts/calculator";
 import { IcePowerCalculator } from "@/components/ice-power/IcePowerCalculator";
 
 export const metadata: Metadata = {
