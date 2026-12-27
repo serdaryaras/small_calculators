@@ -271,12 +271,11 @@ export function createItem(kind: Kind, id: string, patch: Values = {}): Item {
 }
 
 export function defaultInput(): VentilationInput {
-  const items = CATEGORIES.map((c, i) => createItem(c.kind, `item-${i + 1}`));
-  const standby = createItem("dg", "item-10");
-  standby.name = "Standby diesel generator engine";
-  standby.status = "standby";
-  standby.v.count = "1";
-  items.splice(2, 0, standby);
+  const items = [
+    createItem("dp", "item-1", { count: "1" }),
+    createItem("dg", "item-2", { count: "2" }),
+    createItem("b", "item-3", { count: "1" }),
+  ];
   return {
     project: "",
     space: "Main engine room",
@@ -295,6 +294,13 @@ export function fmt(n: number): string {
   if (a < 1e-7 || a >= 1e12) return n.toExponential(4);
   if (a < 1) return n.toLocaleString("en-US", { maximumSignificantDigits: 6, useGrouping: false });
   return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+}
+
+// Round minimum fan capacities upward, allowing for floating-point error.
+export function ceilCapacity(value: number): number {
+  const nearest = Math.round(value);
+  const tolerance = Number.EPSILON * Math.max(1, Math.abs(value)) * 8;
+  return Math.abs(value - nearest) <= tolerance ? nearest : Math.ceil(value);
 }
 
 function p(n: number): string {
@@ -785,8 +791,9 @@ export function calculateVentilation(input: VentilationInput): Calculation {
     `max(${p(combined)}, ${p(minimum)})`, total, "m³/s", "5.1",
     governing === "equal" ? "Both criteria give the same airflow." :
       governing === "combined" ? "Criterion a governs." : "Criterion b governs.");
-  totalStep("total", "hourly", "Required total airflow per hour", "Qh = Q × 3600",
-    `${p(total)} × 3600`, total * 3600, "m³/h", "Unit conversion", "Conversion from seconds to hours.");
+  totalStep("total", "hourly", "Required total airflow per hour", "Qh = ceil(Q × 3600)",
+    `ceil(${p(total)} × 3600) = ceil(${p(total * 3600)})`, ceilCapacity(total * 3600), "m³/h", "Unit conversion",
+    "Conversion from seconds to hours, rounded up to a whole number so the fan capacity meets the calculated requirement.");
 
   totalStep("supplementary", "distribution", "Air delivered at the top of the main engine",
     "Qdistribution ≈ 0.50 × Q", `0.50 × ${p(total * 3600)}`, total * 1800, "m³/h", "Annex A, A.1",
@@ -800,9 +807,10 @@ export function calculateVentilation(input: VentilationInput): Calculation {
   }
   if (input.fans.trim() !== "") {
     const fans = read(input.fans, "vent-fans", "Number of operating supply fans", { min: 1, max: 1000, integer: true });
-    totalStep("supplementary", "fans", "Required airflow per operating supply fan", "Qfan = Q × 3600 / nfan",
-      `${p(total)} × 3600 / ${p(fans)}`, fans > 0 ? total * 3600 / fans : 0, "m³/h",
-      "Supplementary calculation", "Equal distribution among operating supply fans. Exclude standby fans from this count. No additional fan margin is applied.");
+    const perFan = fans > 0 ? total * 3600 / fans : 0;
+    totalStep("supplementary", "fans", "Required airflow per operating supply fan", "Qfan = ceil(Q × 3600 / nfan)",
+      `ceil(${p(total)} × 3600 / ${p(fans)}) = ceil(${p(perFan)})`, ceilCapacity(perFan), "m³/h",
+      "Supplementary calculation", "Equal distribution among operating supply fans, rounded up to a whole number. Exclude standby fans from this count. No additional fan margin is applied.");
   }
 
   if (steps.some((s) => !Number.isFinite(s.value)) && errors.length === 0) {
