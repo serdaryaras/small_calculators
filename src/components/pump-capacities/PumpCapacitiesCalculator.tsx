@@ -226,6 +226,12 @@ export function PumpCapacitiesCalculator() {
   const [branches, setBranches] = useState<BilgeBranchInput[]>([
     { label: "Engine room", lengthM: 18, isMachinery: true },
   ]);
+  // Remember the default compartment of the other ship category when switching.
+  const [inactiveDefaultBranch, setInactiveDefaultBranch] = useState<BilgeBranchInput>({
+    label: "Bow thruster",
+    lengthM: 5,
+    isMachinery: false,
+  });
 
   const [result, setResult] = useState<PumpCapacitiesResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -293,11 +299,15 @@ export function PumpCapacitiesCalculator() {
     setBranches((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const updateEngineRoomLength = (lengthM: number) => {
-    setEngineRoomLengthM(lengthM);
-    setBranches((prev) =>
-      prev.map((branch, index) => (index === 0 ? { ...branch, lengthM } : branch)),
-    );
+  const changeShipType = (next: ShipType) => {
+    if (next === shipType) return;
+    if ((next === "tanker") !== (shipType === "tanker")) {
+      setInactiveDefaultBranch(branches[0]);
+      setBranches([inactiveDefaultBranch, ...branches.slice(1)]);
+    }
+    setShipType(next);
+    setResult(null);
+    setError(null);
   };
 
   const previewCalc = useMemo(() => {
@@ -400,7 +410,7 @@ export function PumpCapacitiesCalculator() {
             name={P.shipType.name}
             description={P.shipType.description}
             value={shipType}
-            onChange={setShipType}
+            onChange={changeShipType}
             options={SHIP_TYPE_OPTIONS}
           />
           <ParameterNumberInput
@@ -440,7 +450,7 @@ export function PumpCapacitiesCalculator() {
               name={P.engineRoomLength.name}
               description={P.engineRoomLength.description}
               value={engineRoomLengthM}
-              onChange={updateEngineRoomLength}
+              onChange={setEngineRoomLengthM}
               min={1}
               step={0.1}
             />
@@ -549,14 +559,20 @@ export function PumpCapacitiesCalculator() {
             {P.bilgeCompartmentCount.description}
           </p>
           {branches.map((branch, index) => {
-            const isDefaultEngineRoom = index === 0;
+            const isDefaultCompartment = index === 0;
+            const isDefaultEngineRoom = isDefaultCompartment && shipType !== "tanker";
             return (
               <div key={index} className="pump-branch border-t border-[var(--card-border)]">
                 <div className="pump-branch-heading">
                   <p className="text-xs font-semibold uppercase text-[var(--muted)]">
-                    Compartment {index + 1}{isDefaultEngineRoom ? " — Engine room" : ""}
+                    Compartment {index + 1}
+                    {isDefaultCompartment
+                      ? shipType === "tanker"
+                        ? " — Bow thruster"
+                        : " — Engine room"
+                      : ""}
                   </p>
-                  {!isDefaultEngineRoom && (
+                  {!isDefaultCompartment && (
                     <button
                       type="button"
                       className="pump-button pump-delete no-print"
@@ -588,13 +604,9 @@ export function PumpCapacitiesCalculator() {
                   description={P.bilgeCompartmentLength.description}
                   value={branch.lengthM}
                   onChange={(length) => {
-                    if (isDefaultEngineRoom) {
-                      updateEngineRoomLength(length);
-                    } else {
-                      setBranches((prev) =>
-                        prev.map((item, i) => (i === index ? { ...item, lengthM: length } : item)),
-                      );
-                    }
+                    setBranches((prev) =>
+                      prev.map((item, i) => (i === index ? { ...item, lengthM: length } : item)),
+                    );
                   }}
                   min={0.1}
                   step={0.1}
