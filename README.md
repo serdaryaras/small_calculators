@@ -25,7 +25,7 @@ The calculator runs entirely in the browser. Its HTML, compiled JavaScript, styl
 
 ## Ice power calculator
 
-`/ice-power` calculates the minimum engine power for ice-class ships according to Bureau Veritas NR467, Pt F, Ch 8, Sec 1, [3.1]. The Turkish interface calculates both UIWL and LIWL, shows intermediate values, and provides a printable report. ICE CLASS ID has no minimum power requirement.
+`/ice-power` calculates the minimum engine power for ice-class ships according to Bureau Veritas NR467, Pt F, Ch 8, Sec 1, [3.1]. The English interface calculates both UIWL and LIWL, shows intermediate values, and provides a printable report. ICE CLASS ID has no minimum power requirement.
 
 - `src/app/ice-power/page.tsx` — subpage and fonts
 - `src/components/ice-power/` — calculator, report, and scoped styles

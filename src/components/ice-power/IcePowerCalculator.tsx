@@ -119,15 +119,15 @@ const ratioSymbol = (
   constantG = (s3: string) => <SymbolText b="g" s={s3} />;
 
 function breakdownSections(iceClass: IceClass): BreakdownSection[] {
-  const defaultNote = iceClass === "IA_SUPER" ? undefined : () => "Yalnız IA SUPER için; 0 alındı";
+  const defaultNote = iceClass === "IA_SUPER" ? undefined : () => "IA SUPER only; set to 0";
   return [
     {
-      title: "Ara değerler",
+      title: "Intermediate values",
       rows: [
         {
           id: "psi",
           symbol: psiSymbol,
-          name: "Baş yüzey açısı",
+          name: "Bow surface angle",
           unit: "°",
           formula: (
             <>
@@ -142,46 +142,46 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         {
           id: "cpsi",
           symbol: cPsiSymbol,
-          name: "Açı katsayısı",
+          name: "Angle coefficient",
           formula: (
             <>
-              0,047·{psiSymbol}
-              {" − 2,115; "}
+              0.047·{psiSymbol}
+              {" − 2.115; "}
               {psiSymbol}
-              {" ≤ 45° ise 0"}
+              {" ≤ 45°: 0"}
             </>
           ),
           value: (data2) => formatNumber(data2.CPsi, 4),
-          note: (data3) => (data3.psi <= 45 ? "ψ ≤ 45°; 0 alındı" : null),
+          note: (data3) => (data3.psi <= 45 ? "ψ ≤ 45°; set to 0" : null),
         },
         {
           id: "cmu",
           symbol: cMuSymbol,
-          name: "Sürtünme katsayısı",
+          name: "Friction coefficient",
           formula: (
             <>
-              {"0,15·cos "}
+              {"0.15·cos "}
               {phi2Symbol}
               {" + sin "}
               {psiSymbol}
               {"·sin "}
-              {alphaSymbol}; en az 0,45
+              {alphaSymbol}; minimum 0.45
             </>
           ),
           value: (data4) => formatNumber(data4.CMu, 4),
           note: (data5) =>
             data5.CMuRaw < 0.45
-              ? `Hesaplanan ${formatNumber(data5.CMuRaw, 4)}; alt sınır 0,45 uygulandı`
+              ? `Calculated ${formatNumber(data5.CMuRaw, 4)}; lower limit of 0.45 applied`
               : null,
         },
         {
           id: "hf",
           symbol: hfSymbol,
-          name: "Yana itilen buz tabakasının kalınlığı",
+          name: "Thickness of the displaced ice layer",
           unit: "m",
           formula: (
             <>
-              0,26 + ({hmSymbol}·{bSymbol})<sup>0,5</sup>
+              0.26 + ({hmSymbol}·{bSymbol})<sup>0.5</sup>
             </>
           ),
           value: (data6) => formatNumber(data6.HF, 3),
@@ -189,7 +189,7 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         {
           id: "ltb",
           symbol: ratioSymbol,
-          name: "Boyut oranı, kullanılan değer",
+          name: "Dimension ratio, value used",
           formula: (
             <>
               {"5 ≤ "}
@@ -200,27 +200,27 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
           value: (data7) => formatNumber(data7.ltb3, 3),
           note: (data8) =>
             data8.ltb3Raw < 5
-              ? `Ham değer ${formatNumber(data8.ltb3Raw, 3)}; alt sınır 5 uygulandı`
+              ? `Raw value ${formatNumber(data8.ltb3Raw, 3)}; lower limit of 5 applied`
               : data8.ltb3Raw > 20
-                ? `Ham değer ${formatNumber(data8.ltb3Raw, 3)}; üst sınır 20 uygulandı`
-                : `Ham değer ${formatNumber(data8.ltb3Raw, 3)}; sınır içinde`,
+                ? `Raw value ${formatNumber(data8.ltb3Raw, 3)}; upper limit of 20 applied`
+                : `Raw value ${formatNumber(data8.ltb3Raw, 3)}; within limits`,
         },
       ],
     },
     {
-      title: "Kanal direnci: beş terim ve toplam",
+      title: "Channel resistance: five terms and total",
       rows: [
         {
           id: "c1",
           symbol: constantC("1"),
-          name: "1. terim",
+          name: "Term 1",
           unit: "N",
           formula: (
             <>
               {constantF("1")}·{bSymbol}·{lParSymbol}
               {" / (2"}
               {tSymbol}/{bSymbol}
-              {" + 1) + (1 + 0,021·"}
+              {" + 1) + (1 + 0.021·"}
               {phi1Symbol})·({constantF("2")}·{bSymbol}
               {" + "}
               {constantF("3")}·{lBowSymbol}
@@ -234,15 +234,15 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         {
           id: "c2",
           symbol: constantC("2"),
-          name: "2. terim",
+          name: "Term 2",
           unit: "N",
           formula: (
             <>
-              (1 + 0,063·{phi1Symbol})·({constantG("1")}
+              (1 + 0.063·{phi1Symbol})·({constantG("1")}
               {" + "}
               {constantG("2")}·{bSymbol}
               {") + "}
-              {constantG("3")}·(1 + 1,2{tSymbol}/{bSymbol})·{bSymbol}² / √{lSymbol}
+              {constantG("3")}·(1 + 1.2{tSymbol}/{bSymbol})·{bSymbol}² / √{lSymbol}
             </>
           ),
           value: (data10) => formatNumber(data10.terms.C2),
@@ -250,8 +250,8 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         },
         {
           id: "brash",
-          symbol: "3. terim",
-          name: "Kırık buz",
+          symbol: "Term 3",
+          name: "Brash ice",
           unit: "N",
           formula: (
             <>
@@ -266,8 +266,8 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         },
         {
           id: "parallel",
-          symbol: "4. terim",
-          name: "Paralel gövde",
+          symbol: "Term 4",
+          name: "Parallel midbody",
           unit: "N",
           formula: (
             <>
@@ -278,8 +278,8 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         },
         {
           id: "bow",
-          symbol: "5. terim",
-          name: "Baş su hattı alanı",
+          symbol: "Term 5",
+          name: "Bow waterline area",
           unit: "N",
           formula: (
             <>
@@ -293,28 +293,28 @@ function breakdownSections(iceClass: IceClass): BreakdownSection[] {
         {
           id: "rch",
           symbol: rchSymbol,
-          name: "Kanal direnci",
+          name: "Channel resistance",
           unit: "N",
           strong: true,
-          formula: <>Beş terimin toplamı</>,
+          formula: <>Sum of the five terms</>,
           value: (data14) => formatNumber(data14.RCH),
         },
       ],
     },
     {
-      title: "Makine gücü",
+      title: "Engine power",
       rows: [
         {
           id: "kc",
           symbol: kcSymbol,
-          name: "Pervane katsayısı",
-          formula: <>Tablo 3: pervane sayısı ve tipi</>,
+          name: "Propeller coefficient",
+          formula: <>Table 3: number and type of propellers</>,
           value: (data15) => formatNumber(data15.Kc, 2),
         },
         {
           id: "p",
           symbol: <SymbolText b="P" />,
-          name: "Hesaplanan güç",
+          name: "Calculated power",
           unit: "kW",
           strong: true,
           formula: (
@@ -349,7 +349,7 @@ function ConstantsList() {
   );
 }
 
-const formatConstant = (value: number) => value.toLocaleString("tr-TR");
+const formatConstant = (value: number) => value.toLocaleString("en-US");
 
 function CalculationBreakdown({ result, iceClass }: { result: IcePowerResult; iceClass: IceClass }) {
   const columns = [
@@ -366,10 +366,10 @@ function CalculationBreakdown({ result, iceClass }: { result: IcePowerResult; ic
               <thead role="rowgroup">
                 <tr role="row" className="text-muted-foreground">
                   <th role="columnheader" className="w-[27%] font-medium">
-                    Büyüklük
+                    Quantity
                   </th>
                   <th role="columnheader" className="font-medium">
-                    Formül
+                    Formula
                   </th>
                   {columns.map((item2) => (
                     <th
@@ -378,7 +378,7 @@ function CalculationBreakdown({ result, iceClass }: { result: IcePowerResult; ic
                       className={cn("value font-medium", item2.on && "text-[hsl(var(--signal))]")}
                     >
                       {item2.label}
-                      {item2.on && ", belirleyici"}
+                      {item2.on && ", governing"}
                     </th>
                   ))}
                 </tr>
@@ -433,7 +433,7 @@ function CalculationBreakdown({ result, iceClass }: { result: IcePowerResult; ic
         </section>
       ))}
       <section className="keep">
-        <h3 className="mb-2 text-base font-semibold">Sabitler</h3>
+        <h3 className="mb-2 text-base font-semibold">Constants</h3>
         <ConstantsList />
       </section>
     </div>
@@ -520,7 +520,7 @@ function HullDiagram({ active }: { active: string | null }) {
         viewBox="0 0 575 366"
         className="block h-auto w-full"
         role="img"
-        aria-label="Tekne geometrisi: üstten görünüşte B, L BOW, L PAR, A wf ve B/4’teki alfa açısı; yandan görünüşte fi 1, fi 2 ve T."
+        aria-label="Hull geometry: top view showing B, L BOW, L PAR, A wf and the angle alpha at B/4; side view showing phi 1, phi 2 and T."
         data-testid="img-hull-geometry"
       >
         <defs>
@@ -535,7 +535,7 @@ function HullDiagram({ active }: { active: string | null }) {
           </pattern>
         </defs>
         <text className="caption" x="28" y="22">
-          Üstten görünüş
+          Top view
         </text>
         <g className={cn("dim", active === "Awf" && "on")}>
           <path
@@ -613,10 +613,10 @@ function HullDiagram({ active }: { active: string | null }) {
           </text>
         </g>
         <text className="caption" x="28" y="246">
-          Yandan görünüş
+          Side view
         </text>
         <text className="caption" x="430" y="222" textAnchor="end">
-          B/4 kesiti
+          B/4 section
         </text>
         <path className="aux" d="M20 300 H562" />
         <path className="aux" d="M455 350 H562" />
@@ -723,14 +723,14 @@ function NumberInput({
   );
 }
 
-const ID_STATEMENT = "Kural, ICE CLASS ID için en küçük makine gücü şartı koymaz.";
+const ID_STATEMENT = "The rules do not specify a minimum engine power requirement for ICE CLASS ID.";
 
 function governingDescription(result: IcePowerResult) {
   return result.governing === "MINIMUM"
-    ? `Sınıf alt sınırı belirleyici (${formatNumber(result.minimum)} kW)`
+    ? `Class minimum governs (${formatNumber(result.minimum)} kW)`
     : result.uiwl.P === result.liwl.P
-      ? "UIWL ve LIWL eşit sonuç veriyor"
-      : `${result.governing} draftı belirleyici`;
+      ? "UIWL and LIWL give the same result"
+      : `${result.governing} draft governs`;
 }
 
 function DraughtPower({
@@ -780,10 +780,10 @@ function ResultPanel({
   return (
     <section
       id="sonuc"
-      aria-label="Sonuç"
+      aria-label="Result"
       className="scroll-mt-4 rounded-lg bg-[hsl(var(--panel))] p-5 text-primary-foreground sm:p-6"
     >
-      <h2 className="text-sm font-medium text-[hsl(var(--panel-muted))]">Gerekli en küçük makine gücü</h2>
+      <h2 className="text-sm font-medium text-[hsl(var(--panel-muted))]">Required minimum engine power</h2>
       {evaluation2.status === "ok" && (
         <>
           <p className="mt-2 flex items-baseline gap-3" aria-live="polite" data-testid="text-required-power">
@@ -810,7 +810,7 @@ function ResultPanel({
             />
             <p className="flex items-center gap-2 text-sm text-[hsl(var(--panel-muted))]">
               <span className="h-3.5 w-0.5 bg-primary-foreground" aria-hidden="true" />
-              {"Sınıf alt sınırı: "}
+              {"Class minimum: "}
               {formatNumber(evaluation2.result.minimum)}
               {" kW"}
             </p>
@@ -819,20 +819,20 @@ function ResultPanel({
       )}
       {evaluation2.status === "exempt" && (
         <div data-testid="status-exempt" aria-live="polite">
-          <p className="wide mt-3 text-3xl font-semibold">Şart yok</p>
+          <p className="wide mt-3 text-3xl font-semibold">No requirement</p>
           <p className="mt-3 text-[hsl(var(--panel-muted))]">
             {ID_STATEMENT}
-            {" Bu sınıf için hesap yapılmaz."}
+            {" No calculation is performed for this class."}
           </p>
         </div>
       )}
       {evaluation2.status === "invalid" && (
         <div data-testid="status-invalid" aria-live="polite">
-          <p className="wide mt-3 text-2xl font-semibold">Hesap bekliyor</p>
+          <p className="wide mt-3 text-2xl font-semibold">Calculation pending</p>
           <p className="mt-2 text-sm text-[hsl(var(--panel-muted))]">
-            {"Sonuç için "}
+            {"Correct "}
             {evaluation2.errors.length}
-            {" değeri düzeltin:"}
+            {evaluation2.errors.length === 1 ? " value to see the result:" : " values to see the result:"}
           </p>
           <ul className="mt-3 border-t border-[hsl(var(--panel-line))]">
             {evaluation2.errors.slice(0, 5).map((item) => (
@@ -854,9 +854,9 @@ function ResultPanel({
           </ul>
           {evaluation2.errors.length > 5 && (
             <p className="mt-3 text-sm text-[hsl(var(--panel-muted))]">
-              {"ve "}
+              {"and "}
               {evaluation2.errors.length - 5}
-              {" değer daha"}
+              {evaluation2.errors.length - 5 === 1 ? " more value" : " more values"}
             </p>
           )}
         </div>
@@ -866,13 +866,13 @@ function ResultPanel({
 }
 
 const REPORT_FIELDS: { key: Exclude<keyof ReportInfo, "notes">; label: string }[] = [
-    { key: "ship", label: "Gemi adı" },
-    { key: "hull", label: "IMO / tekne no" },
-    { key: "project", label: "Proje no" },
-    { key: "company", label: "Firma" },
-    { key: "preparedBy", label: "Hazırlayan" },
-    { key: "checkedBy", label: "Kontrol eden" },
-    { key: "revision", label: "Revizyon" },
+    { key: "ship", label: "Ship name" },
+    { key: "hull", label: "IMO / hull no." },
+    { key: "project", label: "Project no." },
+    { key: "company", label: "Company" },
+    { key: "preparedBy", label: "Prepared by" },
+    { key: "checkedBy", label: "Checked by" },
+    { key: "revision", label: "Revision" },
   ],
   EMPTY_REPORT: ReportInfo = {
     ship: "",
@@ -907,12 +907,12 @@ function PrintReport({
     <article data-testid="print-report">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-foreground pb-3">
         <div>
-          <h1 className="wide text-2xl font-semibold">Buz sınıfı makine gücü hesabı</h1>
+          <h1 className="wide text-2xl font-semibold">Ice-class engine power calculation</h1>
           <p className="mt-1">{RULE_REFERENCE}</p>
           <p suppressHydrationWarning>
             {label}
-            {". Rapor tarihi: "}
-            {printedAt2.toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })}
+            {". Report date: "}
+            {printedAt2.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}
           </p>
         </div>
         <img src={ARTI_LOGO_SRC} alt="ARTI Engineering" className="h-14 w-auto" />
@@ -930,17 +930,17 @@ function PrintReport({
       {evaluation2.status === "exempt" && (
         <p className="mt-6 text-lg">
           {ID_STATEMENT}
-          {" Hesap yapılmamıştır."}
+          {" No calculation was performed."}
         </p>
       )}
       {evaluation2.status === "invalid" && (
-        <p className="mt-6 text-lg">Girdiler eksik veya geçersiz olduğu için sonuç üretilmedi.</p>
+        <p className="mt-6 text-lg">No result was generated because inputs are missing or invalid.</p>
       )}
       {evaluation2.status === "ok" && (
         <>
           <section className="keep mt-5 flex items-end justify-between gap-8">
             <div>
-              <h2 className="font-medium">Gerekli en küçük makine gücü</h2>
+              <h2 className="font-medium">Required minimum engine power</h2>
               <p className="num text-4xl font-semibold">
                 {formatNumber(evaluation2.result.required)}
                 {" kW"}
@@ -958,7 +958,7 @@ function PrintReport({
                 {formatNumber(evaluation2.result.liwl.P, 1)}
                 {" kW"}
               </dd>
-              <dt>Sınıf alt sınırı</dt>
+              <dt>Class minimum</dt>
               <dd>
                 {formatNumber(evaluation2.result.minimum)}
                 {" kW"}
@@ -966,7 +966,7 @@ function PrintReport({
             </dl>
           </section>
           <section className="mt-5">
-            <h2 className="mb-1 text-lg font-semibold">Girdiler</h2>
+            <h2 className="mb-1 text-lg font-semibold">Inputs</h2>
             <table className="calc-table border-y border-border">
               <tbody>
                 {REPORT_SHIP_FIELDS.map((field) => (
@@ -982,18 +982,18 @@ function PrintReport({
                 ))}
                 <tr>
                   <td />
-                  <td>Pervane</td>
+                  <td>Propellers</td>
                   <td className="value" colSpan={2}>
                     {form2.propellerCount}
-                    {" adet, "}
-                    {form2.propellerType === "CPP" ? "CPP veya elektrik/hidrolik tahrik" : "FPP"}
+                    {", "}
+                    {form2.propellerType === "CPP" ? "CPP or electric/hydraulic propulsion" : "FPP"}
                   </td>
                 </tr>
                 <tr>
                   <td />
-                  <td>Balblı baş</td>
+                  <td>Bulbous bow</td>
                   <td className="value" colSpan={2}>
-                    {form2.bulbousBow ? "Var (φ1 = 90°)" : "Yok"}
+                    {form2.bulbousBow ? "Yes (φ1 = 90°)" : "No"}
                   </td>
                 </tr>
               </tbody>
@@ -1002,7 +1002,7 @@ function PrintReport({
               <thead>
                 <tr>
                   <th className="font-medium" colSpan={2}>
-                    Drafta bağlı değerler
+                    Draft-dependent values
                   </th>
                   <th className="value font-medium">UIWL</th>
                   <th className="value font-medium">LIWL</th>
@@ -1027,36 +1027,36 @@ function PrintReport({
             </table>
           </section>
           <section className="keep mt-5">
-            <h2 className="mb-1 text-lg font-semibold">Sembol şeması</h2>
+            <h2 className="mb-1 text-lg font-semibold">Symbol diagram</h2>
             <div className="max-w-[115mm]">
               <HullDiagram active={null} />
             </div>
           </section>
           <section className="mt-5">
-            <h2 className="mb-2 text-lg font-semibold">Hesap dökümü</h2>
+            <h2 className="mb-2 text-lg font-semibold">Calculation breakdown</h2>
             <CalculationBreakdown result={evaluation2.result} iceClass={form2.iceClass} />
           </section>
           <p className="keep mt-5 border-t border-border pt-2">
-            Buz kalınlığının (<FieldSymbol name="HM" />) sınıfa göre varsayılan değeri NR467 Tablo 4’ten
-            alınmıştır: IA Super ve IA 1,0 m, IB 0,8 m, IC 0,6 m.
+            The default ice thickness (<FieldSymbol name="HM" />) for each class is taken from NR467 Table 4:
+            IA Super and IA 1.0 m, IB 0.8 m, IC 0.6 m.
           </p>
         </>
       )}
       {info.notes.trim() && (
         <section className="keep mt-5">
-          <h2 className="mb-1 text-lg font-semibold">Notlar</h2>
+          <h2 className="mb-1 text-lg font-semibold">Notes</h2>
           <p className="whitespace-pre-wrap break-words">{info.notes}</p>
         </section>
       )}
       <section className="keep mt-8 grid grid-cols-2 gap-10">
         {[
-          ["Hazırlayan", info.preparedBy],
-          ["Kontrol eden", info.checkedBy],
+          ["Prepared by", info.preparedBy],
+          ["Checked by", info.checkedBy],
         ].map(([entryKey, entryValue]) => (
           <div key={entryKey}>
             <p className="font-medium">{entryKey}</p>
             <p className="min-h-6 break-words">{entryValue}</p>
-            <p className="mt-10 border-t border-foreground pt-1 text-muted-foreground">İmza / tarih</p>
+            <p className="mt-10 border-t border-foreground pt-1 text-muted-foreground">Signature / date</p>
           </div>
         ))}
       </section>
@@ -1086,7 +1086,7 @@ function ReportView({
     <div className="min-h-[100dvh] print:min-h-0">
       <header className="border-b border-border bg-card print:hidden">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-8">
-          <h1 className="wide text-2xl font-semibold">Rapor</h1>
+          <h1 className="wide text-2xl font-semibold">Report</h1>
           <div className="flex flex-wrap items-center gap-2">
             <HomeLink />
             <Button
@@ -1096,7 +1096,7 @@ function ReportView({
               data-testid="button-back"
             >
               <ArrowLeft aria-hidden="true" />
-              {" Hesaba dön"}
+              {" Back to calculation"}
             </Button>
             <Button
               className="min-h-11 md:min-h-10"
@@ -1105,17 +1105,17 @@ function ReportView({
               data-testid="button-print"
             >
               <Printer aria-hidden="true" />
-              {" Yazdır / PDF kaydet"}
+              {" Print / Save as PDF"}
             </Button>
           </div>
         </div>
       </header>
       <div className="mx-auto grid max-w-[1360px] items-start gap-8 px-4 py-7 sm:px-8 lg:grid-cols-[20rem_minmax(0,1fr)] print:block print:max-w-none print:p-0">
         <section className="grid gap-4 print:hidden">
-          <h2 className="wide text-xl font-semibold">Rapor bilgileri</h2>
+          <h2 className="wide text-xl font-semibold">Report details</h2>
           <p className="text-sm text-muted-foreground">
-            Alanlar isteğe bağlıdır; boş bırakılanlar raporda görünmez. PDF için yazdırma penceresinde hedef
-            olarak PDF seçin.
+            All fields are optional; empty fields do not appear in the report. To create a PDF, select PDF
+            as the destination in the print dialog.
           </p>
           {REPORT_FIELDS.map(({ key, label }) => (
             <label key={key} className="grid gap-1.5 text-sm">
@@ -1128,7 +1128,7 @@ function ReportView({
             </label>
           ))}
           <label className="grid gap-1.5 text-sm">
-            Notlar
+            Notes
             <Textarea
               rows={4}
               value={info.notes}
@@ -1155,8 +1155,8 @@ const ICE_CLASS_OPTIONS = ICE_CLASSES.map((iceClass) => ({
     { value: 3, label: "3" },
   ],
   PROPELLER_TYPE_OPTIONS: { value: PropellerType; label: string; detail: string }[] = [
-    { value: "CPP", label: "CPP", detail: "Piç kontrollü veya elektrik/hidrolik tahrik" },
-    { value: "FPP", label: "FPP", detail: "Sabit piçli" },
+    { value: "CPP", label: "CPP", detail: "Controllable pitch or electric/hydraulic propulsion" },
+    { value: "FPP", label: "FPP", detail: "Fixed pitch" },
   ],
   sectionTitle = "wide text-xl font-semibold";
 
@@ -1167,7 +1167,7 @@ function HomeLink({ className }: { className?: string }) {
       className={cn("inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground md:min-h-10", className)}
     >
       <ArrowLeft />
-      Ana sayfa
+      Home
     </Link>
   );
 }
@@ -1202,14 +1202,14 @@ function IcePowerContent() {
       const previousForm = form;
       setForm(EXAMPLE_FORM);
       toast({
-        title: "Örnek değerler yüklendi",
+        title: "Example values loaded",
         action: (
           <ToastAction
-            altText="Önceki değerleri geri getir"
+            altText="Restore previous values"
             data-testid="button-undo-reset"
             onClick={() => setForm(previousForm)}
           >
-            Geri al
+            Undo
           </ToastAction>
         ),
       });
@@ -1259,7 +1259,7 @@ function IcePowerContent() {
     draughtWarning = upperDraught !== null && lowerDraught !== null && lowerDraught > upperDraught,
     diagram = (
       <div className="rounded-lg border border-card-border bg-card p-4">
-        <h2 className="mb-2 text-sm font-semibold">Sembol şeması</h2>
+        <h2 className="mb-2 text-sm font-semibold">Symbol diagram</h2>
         <HullDiagram active={activeField} />
       </div>
     );
@@ -1285,7 +1285,7 @@ function IcePowerContent() {
               />
               <div>
                 <h1 className="wide text-2xl font-semibold leading-tight sm:text-3xl">
-                  Buz sınıfı makine gücü
+                  Ice-class engine power
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">{RULE_REFERENCE}</p>
               </div>
@@ -1299,7 +1299,7 @@ function IcePowerContent() {
                 data-testid="button-reset"
               >
                 <RotateCcw aria-hidden="true" />
-                {" Örneğe dön"}
+                {" Reset to example"}
               </Button>
               <Button
                 className="min-h-11 md:min-h-10"
@@ -1307,7 +1307,7 @@ function IcePowerContent() {
                 data-testid="button-report"
               >
                 <FileText aria-hidden="true" />
-                {" Rapor oluştur"}
+                {" Create report"}
               </Button>
             </div>
           </div>
@@ -1316,10 +1316,10 @@ function IcePowerContent() {
           <div className="grid gap-8 py-7 lg:grid-cols-[minmax(0,1fr)_minmax(370px,440px)] lg:gap-10">
             <div className="grid min-w-0 content-start gap-9">
               <section>
-                <h2 className={`${sectionTitle} mb-3`}>Buz sınıfı</h2>
+                <h2 className={`${sectionTitle} mb-3`}>Ice class</h2>
                 <RadioGroup
                   name="ice-class"
-                  legend="Buz sınıfı"
+                  legend="Ice class"
                   hideLegend={true}
                   value={form.iceClass}
                   options={ICE_CLASS_OPTIONS}
@@ -1330,7 +1330,7 @@ function IcePowerContent() {
                   <div className="mt-5 grid items-start gap-x-6 gap-y-3 md:grid-cols-[15rem_1fr]">
                     {renderShipField("HM")}
                     <p className="max-w-[52ch] text-sm leading-relaxed text-muted-foreground md:pt-6">
-                      Varsayılan değer NR467 Tablo 4’ten alınır. Sınıf değişince varsayılana döner.
+                      The default value is taken from NR467 Table 4. Changing the class restores the default value.
                     </p>
                   </div>
                 )}
@@ -1340,21 +1340,21 @@ function IcePowerContent() {
                   className="border-l-4 border-[hsl(var(--signal))] py-1 pl-5"
                   data-testid="text-id-statement"
                 >
-                  <h2 className={sectionTitle}>ICE CLASS ID için güç hesabı gerekmez</h2>
+                  <h2 className={sectionTitle}>No power calculation is required for ICE CLASS ID</h2>
                   <p className="mt-2 max-w-[60ch] leading-relaxed text-muted-foreground">
                     {ID_STATEMENT}
-                    {" Başka bir sınıf seçtiğinizde gemi değerleriniz yerinde kalır."}
+                    {" Your ship values are retained when you select another class."}
                   </p>
                 </section>
               ) : (
                 <>
                   <section>
-                    <h2 className={`${sectionTitle} mb-4`}>Gemi ve pervane</h2>
+                    <h2 className={`${sectionTitle} mb-4`}>Ship and propellers</h2>
                     <div className="grid gap-5 md:grid-cols-3">{SHIP_FIELDS.map(renderShipField)}</div>
                     <div className="mt-6 grid gap-5 md:grid-cols-[11rem_1fr]">
                       <RadioGroup
                         name="propeller-count"
-                        legend="Pervane sayısı"
+                        legend="Number of propellers"
                         value={form.propellerCount}
                         options={PROPELLER_COUNT_OPTIONS}
                         onChange={(nextValue2) => updateForm({ propellerCount: nextValue2 })}
@@ -1362,7 +1362,7 @@ function IcePowerContent() {
                       />
                       <RadioGroup
                         name="propeller-type"
-                        legend="Pervane tipi"
+                        legend="Propeller type"
                         value={form.propellerType}
                         options={PROPELLER_TYPE_OPTIONS}
                         onChange={(nextValue3) => updateForm({ propellerType: nextValue3 })}
@@ -1370,7 +1370,7 @@ function IcePowerContent() {
                       />
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground" data-testid="text-kc-selected">
-                      {"Tablo 3: "}
+                      {"Table 3: "}
                       <SymbolText b="K" s="C" />
                       {" = "}
                       <span className="num text-foreground">
@@ -1388,18 +1388,18 @@ function IcePowerContent() {
                         onCheckedChange={(bulbousBow) => updateForm({ bulbousBow: bulbousBow })}
                       />
                       <span>
-                        <span className="font-medium">Balblı baş</span>
+                        <span className="font-medium">Bulbous bow</span>
                         <span className="block text-sm text-muted-foreground">
-                          {"Açıkken her iki draftta "}
+                          {"When enabled, both drafts use "}
                           <FieldSymbol name="phi1" />
-                          {" = 90° alınır."}
+                          {" = 90°."}
                         </span>
                       </span>
                     </label>
                   </section>
                   <div className="lg:hidden">{diagram}</div>
                   <section>
-                    <h2 className={`${sectionTitle} mb-3`}>Drafta bağlı değerler</h2>
+                    <h2 className={`${sectionTitle} mb-3`}>Draft-dependent values</h2>
                     <div className="rounded-lg border border-card-border bg-card">
                       <div
                         className="hidden grid-cols-[minmax(0,1fr)_9rem_9rem] gap-x-4 px-5 py-3 text-sm md:grid"
@@ -1408,11 +1408,11 @@ function IcePowerContent() {
                         <span />
                         <span>
                           <b className="block font-semibold">UIWL</b>
-                          <span className="text-muted-foreground">En büyük draft</span>
+                          <span className="text-muted-foreground">Maximum draft</span>
                         </span>
                         <span>
                           <b className="block font-semibold">LIWL</b>
-                          <span className="text-muted-foreground">En küçük draft</span>
+                          <span className="text-muted-foreground">Minimum draft</span>
                         </span>
                       </div>
                       {DRAUGHT_FIELDS.map((field) => {
@@ -1432,7 +1432,7 @@ function IcePowerContent() {
                                 {description2}
                                 {disabled && (
                                   <span className="block text-muted-foreground">
-                                    Balblı baş nedeniyle 90°
+                                    90° due to bulbous bow
                                   </span>
                                 )}
                               </span>
@@ -1493,7 +1493,7 @@ function IcePowerContent() {
                         role="status"
                         data-testid="status-draught-warning"
                       >
-                        LIWL draftı UIWL draftından büyük. Değerlerin yer değiştirmediğini kontrol edin.
+                        The LIWL draft is greater than the UIWL draft. Check that the values have not been swapped.
                       </p>
                     )}
                   </section>
@@ -1509,7 +1509,7 @@ function IcePowerContent() {
           </div>
           {evaluation.status !== "exempt" && (
             <section className="border-t border-border py-9">
-              <h2 className="wide mb-5 text-2xl font-semibold">Hesap dökümü</h2>
+              <h2 className="wide mb-5 text-2xl font-semibold">Calculation breakdown</h2>
               {evaluation.status === "ok" ? (
                 <CalculationBreakdown result={evaluation.result} iceClass={form.iceClass} />
               ) : (
@@ -1517,7 +1517,7 @@ function IcePowerContent() {
                   className="max-w-[60ch] rounded-lg border border-dashed border-input p-6 text-muted-foreground"
                   data-testid="status-breakdown-empty"
                 >
-                  İşaretli değerler düzeltildiğinde döküm burada görünür.
+                  The breakdown will appear here once the highlighted values are corrected.
                 </p>
               )}
             </section>
@@ -1539,13 +1539,13 @@ function IcePowerContent() {
               </span>
             </>
           ) : evaluation.status === "exempt" ? (
-            <span className="font-medium">ICE CLASS ID: güç şartı yok</span>
+            <span className="font-medium">ICE CLASS ID: no power requirement</span>
           ) : (
             <>
-              <span className="font-medium">Hesap bekliyor</span>
+              <span className="font-medium">Calculation pending</span>
               <span className="text-sm text-[hsl(var(--signal-on-panel))]">
                 {evaluation.errors.length}
-                {" değeri düzeltin"}
+                {evaluation.errors.length === 1 ? " value to correct" : " values to correct"}
               </span>
             </>
           )}
@@ -1560,7 +1560,7 @@ function IcePowerContent() {
 
 export function IcePowerCalculator() {
   return (
-    <div className="ice-power" lang="tr">
+    <div className="ice-power" lang="en">
       <ToastProvider>
         <IcePowerContent />
       </ToastProvider>
