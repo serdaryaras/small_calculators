@@ -12,7 +12,7 @@ import { LimitChart } from "./phase3/LimitChart";
 import "./phase3/eedi.css";
 
 const DISCLAIMER =
-  "Sonuçlar ön tasarım içindir; İdare veya klas kuruluşu tarafından yapılan doğrulamanın yerini almaz. Dayanak: MEPC.364(79), MEPC.410(84), MARPOL Annex VI Kural 22 ve 24.";
+  "Results are for preliminary design and do not replace verification by the Administration or a classification society. References: MEPC.364(79), MEPC.410(84), MARPOL Annex VI Regulations 22 and 24.";
 
 function CalculationTable({
   title,
@@ -33,9 +33,9 @@ function CalculationTable({
       ) : (
         <div className="eedi-calculations">
           <div className="eedi-calc-head" aria-hidden="true">
-            <span>Hesap</span>
-            <span>Sonuç</span>
-            <span>Neden böyle hesaplanır?</span>
+            <span>Calculation</span>
+            <span>Result</span>
+            <span>Why is it calculated this way?</span>
           </div>
           {rows.map((row) => (
             <div
@@ -48,7 +48,7 @@ function CalculationTable({
                 <p className="eedi-formula">{row.formula}</p>
                 {row.substitution.length > 0 && (
                   <details className="eedi-substitution">
-                    <summary>Sayısal hesabı göster</summary>
+                    <summary>Show numerical calculation</summary>
                     <div>
                       {row.substitution.map((line, index) => (
                         <p key={index}>{line}</p>
@@ -95,7 +95,7 @@ export function EediCalculator() {
     return {
       ...calculated,
       errors: [
-        "Girilen alanlardan biri geçersiz bir sayı içeriyor. İşaretli alanı düzeltin.",
+        "One of the input fields contains an invalid number. Correct the highlighted field.",
         ...calculated.errors,
       ],
       attained: null,
@@ -148,37 +148,37 @@ export function EediCalculator() {
 
   const status = invalid ? "error" : result.compliant === null ? "none" : result.compliant ? "pass" : "fail";
   const statusLabel = {
-    error: "Eksik veya geçersiz veri",
-    none: "Sınır uygulanmıyor",
-    pass: "Uygun",
-    fail: "Uygun değil",
+    error: "Missing or invalid data",
+    none: "No limit applies",
+    pass: "Compliant",
+    fail: "Non-compliant",
   }[status];
   const margin =
     result.marginPct === null
       ? invalid
-        ? "Sonuç için işaretli verileri düzeltin."
-        : "Yalnızca ulaşılan EEDI gösteriliyor."
-      : `Sınırın %${formatNumber(Math.abs(result.marginPct), 1)} ${result.marginPct >= 0 ? "altında" : "üstünde"}`;
+        ? "Correct the highlighted data to see the results."
+        : "Only the attained EEDI is shown."
+      : `${formatNumber(Math.abs(result.marginPct), 1)}% ${result.marginPct >= 0 ? "below" : "above"} the limit`;
 
   return (
-    <div className="eedi-app" lang="tr">
+    <div className="eedi-app" lang="en">
       <header className="eedi-header">
         <div className="eedi-header-inner">
           <div className="eedi-brand">
             <img src={logo.src} alt="ARTI Engineering" className="eedi-logo" data-testid="img-logo" />
             <div>
-              <h1>Enerji Verimliliği Tasarım İndeksi (EEDI)</h1>
-              <p className="eedi-reference">EEDI Faz 3 · MEPC.364(79)</p>
+              <h1>Energy Efficiency Design Index (EEDI)</h1>
+              <p className="eedi-reference">EEDI Phase 3 · MEPC.364(79)</p>
             </div>
           </div>
           <div className="eedi-actions">
-            <nav aria-label="Gezinme" className="eedi-nav">
+            <nav aria-label="Navigation" className="eedi-nav">
               <Link href="/">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m12 19-7-7 7-7" />
                   <path d="M19 12H5" />
                 </svg>
-                Ana sayfa
+                Home
               </Link>
             </nav>
             <button
@@ -186,7 +186,7 @@ export function EediCalculator() {
               className="eedi-button eedi-button-quiet"
               onClick={reset}
               data-testid="button-reset"
-              aria-label="Örneğe dön"
+              aria-label="Reset to example"
             >
               <svg
                 width="16"
@@ -202,7 +202,7 @@ export function EediCalculator() {
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
               </svg>
-              <span>Örneğe dön</span>
+              <span>Reset to example</span>
             </button>
             <button
               type="button"
@@ -218,21 +218,21 @@ export function EediCalculator() {
                 <path d="M16 13H8" />
                 <path d="M16 17H8" />
               </svg>
-              {pdfState === "busy" ? "Hazırlanıyor…" : "PDF raporu"}
+              {pdfState === "busy" ? "Preparing…" : "PDF report"}
             </button>
           </div>
         </div>
       </header>
 
       <div className="eedi-content">
-        <p className="eedi-print-title">Enerji Verimliliği Tasarım İndeksi (EEDI)</p>
+        <p className="eedi-print-title">Energy Efficiency Design Index (EEDI)</p>
         <p className="eedi-intro">
-          EEDI, geminin taşıma kapasitesi ve hızına göre oluşturduğu CO₂ miktarını gösterir. Hesaplanan
-          değer, geminin Faz 3 sınırıyla karşılaştırılır.
+          The EEDI indicates the amount of CO₂ a ship emits relative to its transport capacity and speed. The calculated
+          value is compared with the ship&apos;s Phase 3 limit.
         </p>
         {pdfState === "error" && (
           <p role="alert" className="eedi-error-text">
-            PDF oluşturulamadı. Lütfen tekrar deneyin.
+            Could not create the PDF. Please try again.
           </p>
         )}
 
@@ -246,7 +246,7 @@ export function EediCalculator() {
           <div className="eedi-results" ref={resultRef}>
             <div className="eedi-summary">
               <div className="eedi-summary-top">
-                <p>Ulaşılan EEDI</p>
+                <p>Attained EEDI</p>
                 <p className="eedi-attained" data-testid="text-attained">
                   {formatNumber(result.attained)}
                 </p>
@@ -258,24 +258,24 @@ export function EediCalculator() {
               </div>
               <dl className="eedi-summary-grid">
                 <div>
-                  <dt>Gerekli EEDI</dt>
+                  <dt>Required EEDI</dt>
                   <dd data-testid="text-required">{formatNumber(result.required?.value)}</dd>
                 </div>
                 <div>
-                  <dt>{result.marginPct !== null && result.marginPct < 0 ? "Aşım" : "Marj"}</dt>
+                  <dt>{result.marginPct !== null && result.marginPct < 0 ? "Excess" : "Margin"}</dt>
                   <dd>
-                    {result.marginPct === null ? "—" : `%${formatNumber(Math.abs(result.marginPct), 1)}`}
+                    {result.marginPct === null ? "—" : `${formatNumber(Math.abs(result.marginPct), 1)}%`}
                   </dd>
                 </div>
               </dl>
-              <section aria-label="Sınır grafiği" className="eedi-chart-wrap">
+              <section aria-label="Limit chart" className="eedi-chart-wrap">
                 <LimitChart input={input} result={result} />
               </section>
             </div>
 
             {result.errors.length > 0 && (
               <div className="eedi-message eedi-message-error" data-testid="list-errors" role="alert">
-                <h3>Düzeltilmesi gerekenler</h3>
+                <h3>Items to correct</h3>
                 <ul>
                   {result.errors.map((error) => (
                     <li key={error}>{error}</li>
@@ -285,7 +285,7 @@ export function EediCalculator() {
             )}
             {result.warnings.length > 0 && (
               <div className="eedi-message" data-testid="list-warnings">
-                <h3>Uyarılar</h3>
+                <h3>Warnings</h3>
                 <ul>
                   {result.warnings.map((warning) => (
                     <li key={warning}>{warning}</li>
@@ -299,39 +299,39 @@ export function EediCalculator() {
         <div className="eedi-breakdown" ref={calculationsRef}>
           {invalid ? (
             <section className="eedi-card">
-              <h2>Adım adım hesap</h2>
-              <p className="eedi-hint">Girdiler düzeltildiğinde hesap adımları burada görünür.</p>
+              <h2>Step-by-step calculation</h2>
+              <p className="eedi-hint">The calculation steps will appear here once the inputs are corrected.</p>
             </section>
           ) : (
             <>
               <div className="eedi-breakdown-toolbar">
                 <div>
-                  <h2>Hesap dökümü</h2>
+                  <h2>Calculation breakdown</h2>
                   <p className="eedi-hint">
-                    Her adımın yanında açıklaması bulunur. Sayıların formüle nasıl yerleştirildiğini görmek
-                    için ilgili adımı açabilirsiniz.
+                    Each step includes an explanation. Expand a step to see how
+                    the values are substituted into its formula.
                   </p>
                 </div>
                 <div className="eedi-detail-buttons">
                   <button type="button" className="eedi-button" onClick={() => setAllDetails(true)}>
-                    Tüm sayısal hesapları aç
+                    Expand all numerical calculations
                   </button>
                   <button type="button" className="eedi-button" onClick={() => setAllDetails(false)}>
-                    Tümünü kapat
+                    Collapse all
                   </button>
                 </div>
               </div>
-              <CalculationTable title="Adım adım hesap" rows={explained.steps} testId="section-steps" />
+              <CalculationTable title="Step-by-step calculation" rows={explained.steps} testId="section-steps" />
               <CalculationTable
-                title="Referans hattı ve sınır"
+                title="Reference line and limit"
                 rows={explained.limits}
                 testId="section-limits"
               />
               <CalculationTable
-                title="Düzeltme faktörleri"
+                title="Correction factors"
                 rows={explained.factors}
                 testId="section-factors"
-                empty="Bu gemi için etkin düzeltme faktörü yok; fj, fi, fc, fl ve fm değerleri 1'dir."
+                empty="No correction factors are active for this ship; fj, fi, fc, fl and fm are 1."
               />
             </>
           )}
@@ -345,7 +345,7 @@ export function EediCalculator() {
           type="button"
           className="eedi-mobile-result"
           data-testid="button-show-results"
-          aria-label="Sonuçlara git"
+          aria-label="Go to results"
           onClick={() =>
             resultRef.current?.scrollIntoView({
               behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -358,10 +358,10 @@ export function EediCalculator() {
             <strong>{statusLabel}</strong>
             <small>
               {invalid
-                ? "Ayrıntıları gör"
+                ? "View details"
                 : result.required?.value == null
-                  ? "Ulaşılan EEDI"
-                  : `Gerekli EEDI ${formatNumber(result.required.value)}`}
+                  ? "Attained EEDI"
+                  : `Required EEDI ${formatNumber(result.required.value)}`}
             </small>
           </span>
           <span aria-hidden="true">↓</span>
