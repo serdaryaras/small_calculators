@@ -190,7 +190,7 @@ function appendBilgeRows(
         row(
           m.label,
           `${fmt(m.d1Mm!)} mm`,
-          `L₀ = ${m.lengthM} m — synthetic from engine-room length`,
+          `L₀ = ${m.lengthM} m — engine-room length`,
           status,
         ),
       );

@@ -239,12 +239,11 @@ export function computeBilgeRequirements(input: PumpCapacitiesInput): BilgeResul
     mapBranch(row, i, breadthM, Bmain, depthM),
   );
   const validBranches = branches.filter((b) => b.valid && b.d1Mm != null);
-  const maxBranch = validBranches.reduce((m, b) => Math.max(m, b.d1Mm!), 0);
-
   let machineryBranch: BranchResult | null =
     validBranches.find((b) => b.isMachinery) ?? null;
 
-  if (!machineryBranch && shipType === "tanker" && L0 != null && L0 > 0) {
+  // Tanker engine-room suction is defined separately by L₀.
+  if (shipType === "tanker" && L0 != null && L0 > 0) {
     const calc = branchDiameterMm(L0, breadthM, depthM)!;
     machineryBranch = {
       label: "Engine room (L₀)",
@@ -256,6 +255,10 @@ export function computeBilgeRequirements(input: PumpCapacitiesInput): BilgeResul
       synthetic: true,
     };
   }
+
+  const sizingBranches =
+    machineryBranch?.synthetic ? [machineryBranch, ...validBranches] : validBranches;
+  const largestBranch = sizingBranches.reduce((m, b) => Math.max(m, b.d1Mm!), 0);
 
   let dFormula: number;
   let dTwice: number | null = null;
@@ -284,7 +287,7 @@ export function computeBilgeRequirements(input: PumpCapacitiesInput): BilgeResul
   const dMinActual = Math.max(
     dRule - BILGE_MAIN_FORMULA_SLACK_MM,
     BILGE_MAIN_MIN_MM,
-    maxBranch,
+    largestBranch,
   );
   const Q = bilgePumpCapacityM3H(dRule, shipType, lengthM)!;
   const reducedQ = shipType === "cargo" && lengthM < SHORT_SHIP_LENGTH_M;
@@ -327,7 +330,7 @@ export function computeBilgeRequirements(input: PumpCapacitiesInput): BilgeResul
       : "Minimum 2 power pumps. One may be driven by the main engine.";
   }
 
-  const sorted = [...validBranches].sort((a, b) => (b.d1Mm ?? 0) - (a.d1Mm ?? 0));
+  const sorted = [...sizingBranches].sort((a, b) => (b.d1Mm ?? 0) - (a.d1Mm ?? 0));
   let dBox: number | null = null;
   if (sorted.length >= 2) {
     dBox = Math.sqrt(sorted[0].d1Mm! ** 2 + sorted[1].d1Mm! ** 2);
@@ -352,7 +355,7 @@ export function computeBilgeRequirements(input: PumpCapacitiesInput): BilgeResul
     pumpCount: pumps,
     cargoAreaPumps: shipType === "tanker" ? 1 : 0,
     distributionBoxMm: dBox == null ? null : round1(dBox),
-    maxBranchMm: maxBranch || null,
+    maxBranchMm: largestBranch || null,
     extraNote,
     numeralInfo,
     branches,
