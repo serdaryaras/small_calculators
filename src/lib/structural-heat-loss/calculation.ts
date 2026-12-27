@@ -279,7 +279,7 @@ export function calculateSurface(surface: Surface): SurfaceResult {
   const dt = result.delta;
   const add = (label: string, value: number, unit = "", digits = 4) =>
     result.details.push(
-      unit === "m"
+      unit === "m" && value * 1000 <= 5000
         ? { label, value: value * 1000, unit: "mm", digits: 1 }
         : { label, value, unit, digits },
     );

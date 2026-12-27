@@ -68,6 +68,63 @@ function NumberField({
   );
 }
 
+function shiftDecimal(value: string, places: number): string {
+  if (value.trim() === "" || !Number.isFinite(Number(value))) return value;
+  const [mantissa, exponent = "0"] = String(Number(value)).split("e");
+  return String(Number(`${mantissa}e${Number(exponent) + places}`));
+}
+
+// Store lengths in millimeters and keep the displayed unit stable while editing.
+function LengthField({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [draft, setDraft] = useState<{ text: string; meters: boolean } | null>(null);
+  const meters = draft ? draft.meters : value.trim() !== "" && Number(value) > 5000;
+  const displayed = draft ? draft.text : meters ? shiftDecimal(value, -3) : value;
+
+  useEffect(() => {
+    const finish = () => setDraft(null);
+    window.addEventListener("beforeprint", finish);
+    return () => window.removeEventListener("beforeprint", finish);
+  }, []);
+
+  return (
+    <div className="structural-field">
+      <label htmlFor={id}>{meters ? label.replace(/\(mm\)$/, "(m)") : label}</label>
+      <input
+        id={id}
+        type="number"
+        step="any"
+        value={displayed}
+        onFocus={() => setDraft({ text: displayed, meters })}
+        onChange={(e) => {
+          const text = e.target.value;
+          setDraft({ text, meters });
+          onChange(meters ? shiftDecimal(text, 3) : text);
+        }}
+        onBlur={() => setDraft(null)}
+      />
+    </div>
+  );
+}
+
+function SurfaceField(props: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return props.label.endsWith("(mm)") ? <LengthField {...props} /> : <NumberField {...props} />;
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="section-card">
@@ -92,6 +149,7 @@ export function StructuralHeatLossCalculator() {
   const [heating, setHeating] = useState(defaultHeating);
   const [tank, setTank] = useState<TankConditions>(defaultTank);
   const [open, setOpen] = useState<Record<number, boolean>>({ 1: true });
+  const [resetCount, setResetCount] = useState(0);
 
   const calculation = useMemo(
     () => calculateTank(surfaces, heating, tank),
@@ -146,6 +204,7 @@ export function StructuralHeatLossCalculator() {
     setHeating(defaultHeating());
     setTank(defaultTank());
     setOpen({ 1: true });
+    setResetCount((count) => count + 1);
   }
 
   const heatingFields = HEATING_FIELDS.filter(
@@ -390,8 +449,8 @@ export function StructuralHeatLossCalculator() {
                               !SHARED_SURFACE_FIELDS.has(field.key) &&
                               !(field.key === "speed" && s.boundary === "cofferdam"),
                           ).map((field) => (
-                            <NumberField
-                              key={field.key}
+                            <SurfaceField
+                              key={`${s.type}-${field.key}-${resetCount}`}
                               id={`structural-${s.id}-${field.key}`}
                               label={field.label}
                               value={s.values[field.key]}
@@ -475,8 +534,8 @@ export function StructuralHeatLossCalculator() {
                       )}
                       <div className="structural-panel-body" style={{ padding: 0 }}>
                         {heatingFields.map((field) => (
-                          <NumberField
-                            key={field.key}
+                          <SurfaceField
+                            key={`${field.key}-${resetCount}`}
                             id={`structural-heating-${field.key}`}
                             label={
                               heating.mode === "maintain" && field.key === "final"
@@ -573,7 +632,7 @@ export function StructuralHeatLossCalculator() {
                         </div>
                         <div>
                           <dt>Coil length</dt>
-                          <dd>{fmt(calculation.heat.coilLength * 1000)} <small>mm</small></dd>
+                          <dd>{fmt(calculation.heat.coilLength)} <small>m</small></dd>
                         </div>
                       </>
                     )}
@@ -656,7 +715,7 @@ export function StructuralHeatLossCalculator() {
                     <Row id="total-power" label="Total heating power" value={`${fmt(calculation.heat.total)} kW`} />
                     <Row id="lmtd" label="Logarithmic mean temperature difference" value={`${fmt(calculation.heat.lmtd)} K`} />
                     <Row id="coil-area" label="Coil surface area" value={`${fmt(calculation.heat.coilArea)} m²`} />
-                    <Row id="coil-length" label="Coil length" value={`${fmt(calculation.heat.coilLength * 1000)} mm`} />
+                    <Row id="coil-length" label="Coil length" value={`${fmt(calculation.heat.coilLength)} m`} />
                     <Row id="steam-load" label="Steam consumption" value={`${fmt(calculation.heat.steam)} kg/h`} />
                   </dl>
                   <p className="structural-note" style={{ marginTop: 12 }}>
