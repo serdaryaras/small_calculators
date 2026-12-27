@@ -1129,3 +1129,151 @@ body:has(.ventilation-app) {
     display: none;
   }
 }
+
+.ventilation-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ventilation-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.ventilation-chart > p {
+  margin: 0;
+}
+
+.ventilation-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.ventilation-chart h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ventilation-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.ventilation-chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ventilation-chart-plot {
+  width: 100%;
+  min-width: 0;
+}
+
+.ventilation-chart-plot svg {
+  display: block;
+  height: auto;
+  font-family: inherit;
+}
+
+.ventilation-chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 2.6em;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.ventilation-chart-points {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--card-border);
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ventilation-chart-points strong {
+  color: var(--foreground);
+}
+
+.ventilation-chart-value {
+  color: #a33f12;
+  font-family: var(--ventilation-mono);
+  font-weight: 500;
+}
+
+@media (max-width: 1023px) {
+  .ventilation-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .ventilation-chart {
+    padding: 12px 8px;
+  }
+}
+
+@media print {
+  .ventilation-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .ventilation-chart {
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ventilation-chart-plot svg {
+    max-height: 105mm;
+  }
+}
+
+@media print {
+  .ventilation-chart {
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .ventilation-chart-plot svg {
+    max-height: 78mm;
+  }
+
+  .ventilation-chart-points {
+    gap: 4px;
+    padding-top: 4px;
+    font-size: 0.7rem;
+  }
+
+  .ventilation-chart-value {
+    display: inline;
+    margin-left: 8px;
+  }
+}

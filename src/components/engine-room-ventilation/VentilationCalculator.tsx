@@ -23,6 +23,7 @@ import {
   type Step,
   type VentilationInput,
 } from "@/lib/engine-room-ventilation/calculation";
+import { VentilationCharts } from "./VentilationCharts";
 import "./ventilation.css";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -169,6 +170,7 @@ export function VentilationCalculator() {
           <strong>ISO 8861:1998 — Shipbuilding — Engine-room ventilation in diesel-engined ships</strong>
           {" "}· Design conditions: outside air 35 °C, temperature rise 12.5 K, air density 1.13 kg/m³.
           Use manufacturer data wherever available; ISO guidance values apply when manufacturer data are unavailable (5.1).
+          {r && <> <a href="#ventilation-graphs" className="no-print">View heat emission graphs</a></>}
         </div>
 
         <div className="ventilation-layout">
@@ -394,6 +396,7 @@ export function VentilationCalculator() {
                   </table>
                 </div>
               </Section>
+              <VentilationCharts items={input.items} result={r} />
               <Steps title="Total airflow" steps={r.steps.filter((s) => s.group === "total" && !s.id.startsWith("heat-"))} testId="total-steps" />
               <Steps title="Combustion air by equipment" steps={r.steps.filter((s) => s.group === "combustion")} testId="combustion-steps" />
               <Steps title="Heat emission by equipment" steps={r.steps.filter((s) => s.group === "heat")} testId="heat-steps" />

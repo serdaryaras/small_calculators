@@ -330,7 +330,7 @@ export const EXHAUST_CURVES: { delta: number; coefficient: number; exponent: num
   { delta: 350, coefficient: 0.005306, exponent: 0.6926 },
 ];
 
-function interpolate(points: Point[], x: number, logarithmic = false) {
+export function interpolate(points: Point[], x: number, logarithmic = false) {
   let i = 0;
   while (i < points.length - 2 && x > points[i + 1][0]) i++;
   const [x1, y1] = points[i];
