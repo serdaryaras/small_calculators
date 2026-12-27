@@ -620,6 +620,62 @@ body:has(.pump-app) {
   }
 }
 
+
+.pump-compartments-description {
+  grid-column: 1 / -1;
+  margin-bottom: -8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.625;
+}
+
+.pump-app .pump-branch + .pump-branch {
+  border-top: 0;
+}
+
+.pump-branch-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.pump-app .pump-delete {
+  color: hsl(8 66% 40%);
+  border-color: hsl(8 66% 40% / 0.35);
+}
+
+.pump-app .pump-delete:hover:not(:disabled) {
+  background: hsl(14 52% 91%);
+}
+
+.pump-app .pump-default-machinery {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px dashed var(--card-border);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 0.875rem;
+}
+
+.pump-add-compartment {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 639px) {
+  .pump-app .pump-add-compartment .pump-button {
+    width: 100%;
+  }
+}
+
 /* Preserve fallback metrics while local fonts are loading. */
 @font-face {
   font-family: "Archivo Fallback";

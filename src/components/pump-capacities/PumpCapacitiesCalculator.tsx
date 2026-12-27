@@ -31,13 +31,7 @@ import {
 } from "@/lib/pump-capacities/validate-and-calculate";
 import "./pump-capacities.css";
 
-function defaultBranch(index: number): BilgeBranchInput {
-  return {
-    label: `Hold ${index + 1}`,
-    lengthM: 20,
-    isMachinery: false,
-  };
-}
+const MAX_COMPARTMENTS = 24;
 
 function ResultValue({ children }: { children: ReactNode }) {
   return (
@@ -229,7 +223,9 @@ export function PumpCapacitiesCalculator() {
   const [passengerPAbove, setPassengerPAbove] = useState(0);
   const [fiveTiers, setFiveTiers] = useState(false);
   const [firePumpsEqual, setFirePumpsEqual] = useState(true);
-  const [branches, setBranches] = useState<BilgeBranchInput[]>([]);
+  const [branches, setBranches] = useState<BilgeBranchInput[]>([
+    { label: "Engine room", lengthM: 18, isMachinery: true },
+  ]);
 
   const [result, setResult] = useState<PumpCapacitiesResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -281,18 +277,27 @@ export function PumpCapacitiesCalculator() {
     ],
   );
 
-  const setBranchCount = (count: number) => {
-    const next = Math.max(0, Math.min(24, Math.round(count)));
+  const addBranch = () => {
     setBranches((prev) => {
-      if (next === prev.length) return prev;
-      if (next < prev.length) return prev.slice(0, next);
-      return [
-        ...prev,
-        ...Array.from({ length: next - prev.length }, (_, i) =>
-          defaultBranch(prev.length + i),
-        ),
-      ];
+      if (prev.length >= MAX_COMPARTMENTS) return prev;
+      let number = 1;
+      while (prev.some((branch) => branch.label === `Hold ${number}`)) {
+        number += 1;
+      }
+      return [...prev, { label: `Hold ${number}`, lengthM: 20, isMachinery: false }];
     });
+  };
+
+  const removeBranch = (index: number) => {
+    if (index === 0) return;
+    setBranches((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const updateEngineRoomLength = (lengthM: number) => {
+    setEngineRoomLengthM(lengthM);
+    setBranches((prev) =>
+      prev.map((branch, index) => (index === 0 ? { ...branch, lengthM } : branch)),
+    );
   };
 
   const previewCalc = useMemo(() => {
@@ -435,7 +440,7 @@ export function PumpCapacitiesCalculator() {
               name={P.engineRoomLength.name}
               description={P.engineRoomLength.description}
               value={engineRoomLengthM}
-              onChange={setEngineRoomLengthM}
+              onChange={updateEngineRoomLength}
               min={1}
               step={0.1}
             />
@@ -540,53 +545,99 @@ export function PumpCapacitiesCalculator() {
         )}
 
         <ParameterSection title="Bilge branch compartments" tone={2}>
-          <ParameterNumberInput
-            name={P.bilgeCompartmentCount.name}
-            description={P.bilgeCompartmentCount.description}
-            value={branches.length}
-            onChange={setBranchCount}
-            min={0}
-            step={1}
-          />
-          {branches.map((branch, index) => (
-            <div key={index} className="pump-branch border-t border-[var(--card-border)]">
-              <p className="py-2 text-xs font-semibold uppercase text-[var(--muted)]">
-                Compartment {index + 1}
+          <p className="pump-compartments-description">
+            {P.bilgeCompartmentCount.description}
+          </p>
+          {branches.map((branch, index) => {
+            const isDefaultEngineRoom = index === 0;
+            return (
+              <div key={index} className="pump-branch border-t border-[var(--card-border)]">
+                <div className="pump-branch-heading">
+                  <p className="text-xs font-semibold uppercase text-[var(--muted)]">
+                    Compartment {index + 1}{isDefaultEngineRoom ? " — Engine room" : ""}
+                  </p>
+                  {!isDefaultEngineRoom && (
+                    <button
+                      type="button"
+                      className="pump-button pump-delete no-print"
+                      onClick={() => removeBranch(index)}
+                      aria-label={`Delete compartment ${index + 1}${branch.label ? ` (${branch.label})` : ""}`}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
+                      Delete
+                    </button>
+                  )}
+                </div>
+                <ParameterTextInput
+                  name={`${P.bilgeCompartmentLabel.name} ${index + 1}`}
+                  description={P.bilgeCompartmentLabel.description}
+                  value={branch.label}
+                  onChange={(label) => {
+                    setBranches((prev) =>
+                      prev.map((item, i) => (i === index ? { ...item, label } : item)),
+                    );
+                  }}
+                />
+                <ParameterNumberInput
+                  name={`${P.bilgeCompartmentLength.name} ${index + 1}`}
+                  description={P.bilgeCompartmentLength.description}
+                  value={branch.lengthM}
+                  onChange={(length) => {
+                    if (isDefaultEngineRoom) {
+                      updateEngineRoomLength(length);
+                    } else {
+                      setBranches((prev) =>
+                        prev.map((item, i) => (i === index ? { ...item, lengthM: length } : item)),
+                      );
+                    }
+                  }}
+                  min={0.1}
+                  step={0.1}
+                />
+                {isDefaultEngineRoom ? (
+                  <ParameterField
+                    name={`${P.bilgeCompartmentMachinery.name} ${index + 1}`}
+                    description={P.bilgeCompartmentMachinery.description}
+                    value={<span className="pump-default-machinery">Yes</span>}
+                  />
+                ) : (
+                  <ParameterCheckbox
+                    name={`${P.bilgeCompartmentMachinery.name} ${index + 1}`}
+                    description={P.bilgeCompartmentMachinery.description}
+                    checked={branch.isMachinery}
+                    onChange={(isMachinery) => {
+                      setBranches((prev) =>
+                        prev.map((item, i) => (i === index ? { ...item, isMachinery } : item)),
+                      );
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
+          <div className="pump-add-compartment no-print">
+            <button
+              type="button"
+              className="pump-button pump-button-primary"
+              onClick={addBranch}
+              disabled={branches.length >= MAX_COMPARTMENTS}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add compartment
+            </button>
+            {branches.length >= MAX_COMPARTMENTS && (
+              <p className="text-xs text-[var(--muted)]">
+                Maximum of {MAX_COMPARTMENTS} compartments reached.
               </p>
-              <ParameterTextInput
-                name={`${P.bilgeCompartmentLabel.name} ${index + 1}`}
-                description={P.bilgeCompartmentLabel.description}
-                value={branch.label}
-                onChange={(label) => {
-                  const next = [...branches];
-                  next[index] = { ...next[index], label };
-                  setBranches(next);
-                }}
-              />
-              <ParameterNumberInput
-                name={`${P.bilgeCompartmentLength.name} ${index + 1}`}
-                description={P.bilgeCompartmentLength.description}
-                value={branch.lengthM}
-                onChange={(length) => {
-                  const next = [...branches];
-                  next[index] = { ...next[index], lengthM: length };
-                  setBranches(next);
-                }}
-                min={0.1}
-                step={0.1}
-              />
-              <ParameterCheckbox
-                name={`${P.bilgeCompartmentMachinery.name} ${index + 1}`}
-                description={P.bilgeCompartmentMachinery.description}
-                checked={branch.isMachinery}
-                onChange={(isMachinery) => {
-                  const next = [...branches];
-                  next[index] = { ...next[index], isMachinery };
-                  setBranches(next);
-                }}
-              />
-            </div>
-          ))}
+            )}
+          </div>
         </ParameterSection>
       </CalculatorPhase>
       </div>
