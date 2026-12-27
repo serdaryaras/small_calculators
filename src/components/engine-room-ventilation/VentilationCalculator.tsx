@@ -7,6 +7,7 @@ import logo from "@/components/ice-power/arti-logo.png";
 import { ArrowLeft, Printer, RotateCcw } from "@/components/ice-power/controls";
 import {
   CATEGORIES,
+  ceilCapacity,
   EXHAUST_CURVES,
   TANK_TABLE,
   TANK_TEMPERATURES,
@@ -322,7 +323,7 @@ export function VentilationCalculator() {
               {r ? (
                 <>
                   <p className="ventilation-summary-main">
-                    <span data-testid="summary-airflow">{fmt(Number((r.total * 3600).toFixed(0)))}</span>
+                    <span data-testid="summary-airflow">{fmt(ceilCapacity(r.total * 3600))}</span>
                     <small>m³/h</small>
                   </p>
                   <p className="ventilation-summary-note">
