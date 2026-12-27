@@ -51,6 +51,14 @@ export const tools: Tool[] = [
     category: "Mechanical",
   },
   {
+    id: "structural-heat-loss",
+    title: "Structural Tank Heat Loss",
+    description:
+      "Heat loss through single and double tank sides, bottoms and decks, with cargo heating power and steam coil sizing.",
+    href: "/structural-heat-loss",
+    category: "Mechanical",
+  },
+  {
     id: "pipe-flow",
     title: "Pipe Flow (Q = A·V)",
     description: "Flow rate, pipe internal diameter and velocity — solve any one from the other two.",
