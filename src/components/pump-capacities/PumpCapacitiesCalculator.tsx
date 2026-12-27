@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CalculatorPhase,
@@ -11,7 +13,8 @@ import {
   ParameterTextInput,
 } from "@/components/ParameterField";
 import { complianceBannerClass } from "@/components/ComplianceBanner";
-import { ToolLayout } from "@/components/ToolLayout";
+import logo from "@/components/ice-power/arti-logo.png";
+import { ArrowLeft, FileText } from "@/components/ice-power/controls";
 import { buildPumpCapacitiesReport } from "@/lib/pump-capacities/build-report";
 import { exportPumpCapacitiesReportPdf } from "@/lib/pump-capacities/export-pdf";
 import { PUMP_PARAMS as P } from "@/lib/pump-capacities/parameters";
@@ -26,6 +29,7 @@ import {
   calculatePumpCapacitiesFromForm,
   SHIP_TYPE_OPTIONS,
 } from "@/lib/pump-capacities/validate-and-calculate";
+import "./pump-capacities.css";
 
 function defaultBranch(index: number): BilgeBranchInput {
   return {
@@ -37,7 +41,7 @@ function defaultBranch(index: number): BilgeBranchInput {
 
 function ResultValue({ children }: { children: ReactNode }) {
   return (
-    <span className="text-sm font-semibold tabular-nums text-[var(--accent)]">{children}</span>
+    <span className="pump-value text-sm font-semibold tabular-nums text-[var(--accent)]">{children}</span>
   );
 }
 
@@ -237,6 +241,7 @@ export function PumpCapacitiesCalculator() {
   const [calculating, setCalculating] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   const formState = useMemo(
     () => ({
@@ -320,6 +325,9 @@ export function PumpCapacitiesCalculator() {
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      requestAnimationFrame(() => {
+        errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
     } finally {
       setCalculating(false);
     }
@@ -336,16 +344,47 @@ export function PumpCapacitiesCalculator() {
   };
 
   return (
-    <ToolLayout
-      title="Pump Capacities"
-      description="Bilge and fire-fighting pump capacities — BV NR467 method aligned with 11-Pumps."
-    >
-      <div className="mb-6 rounded-lg border border-[var(--accent)]/30 bg-[var(--background)] px-4 py-3 text-sm">
+    <div className="pump-app" lang="en">
+      <header className="pump-header">
+        <div className="pump-header-inner">
+          <div className="pump-brand">
+            <img src={logo.src} alt="ARTI Engineering" className="pump-logo" />
+            <div>
+              <h1>Pump Capacities</h1>
+              <p>Bureau Veritas NR467 · Bilge and fire-fighting pumps</p>
+            </div>
+          </div>
+          <nav aria-label="Navigation" className="pump-actions no-print">
+            <Link href="/" className="pump-home">
+              <ArrowLeft />
+              Home
+            </Link>
+            <button
+              type="button"
+              className="pump-button pump-button-primary"
+              onClick={handleDownloadPdf}
+              disabled={!reportData || exportingPdf}
+            >
+              <FileText />
+              {exportingPdf ? "PDF…" : "Download PDF"}
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <div className="pump-content">
+      <h1 className="pump-print-title">Pump Capacities</h1>
+      <p className="pump-intro">
+        Bilge and fire-fighting pump capacities — BV NR467 method aligned with 11-Pumps.
+      </p>
+      <div className="pump-rules">
         <strong>Bureau Veritas NR467</strong> — bilge: Pt C Ch 1 Sec 10 · Pt D Ch 7 (tanker);
         fire: Pt C Ch 4 Sec 6 (VT1/VT2, monitors, hydrant pressure). Same method as the
         desktop 11-Pumps calculator. Indicative design estimate — confirm with class.
       </div>
 
+      <div className="pump-layout">
+      <div className="pump-inputs">
       <CalculatorPhase
         title="Input"
         description="Ship principal dimensions and options."
@@ -432,12 +471,12 @@ export function PumpCapacitiesCalculator() {
             checked={fiveTiers}
             onChange={setFiveTiers}
           />
-          <div className="border-b border-[var(--card-border)] py-4">
+          <div className="pump-choice border-b border-[var(--card-border)] py-4">
             <p className="text-sm font-semibold">{P.firePumpsEqual.name}</p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
               {P.firePumpsEqual.description}
             </p>
-            <div className="mt-4 flex flex-wrap gap-4">
+            <div className="pump-choice-options mt-4 flex flex-wrap gap-4">
               <label className="flex cursor-pointer items-center gap-2 text-sm">
                 <input
                   type="radio"
@@ -515,7 +554,7 @@ export function PumpCapacitiesCalculator() {
             step={1}
           />
           {branches.map((branch, index) => (
-            <div key={index} className="border-t border-[var(--card-border)]">
+            <div key={index} className="pump-branch border-t border-[var(--card-border)]">
               <p className="py-2 text-xs font-semibold uppercase text-[var(--muted)]">
                 Compartment {index + 1}
               </p>
@@ -555,6 +594,55 @@ export function PumpCapacitiesCalculator() {
           ))}
         </ParameterSection>
       </CalculatorPhase>
+      </div>
+
+      <aside className="pump-aside" aria-label="Live capacity summary">
+        <div className="pump-summary">
+          <h2>Bilge pump capacity</h2>
+          {previewCalc ? (
+            <>
+              <p className="pump-summary-main">
+                <span>{fmt(previewCalc.bilge.capacityPerPumpM3H)}</span>
+                <small>m³/h per pump</small>
+              </p>
+              <p className="pump-summary-note">Live preview · updates as you type</p>
+              <dl>
+                <div>
+                  <dt>Minimum bilge pumps</dt>
+                  <dd>{previewCalc.bilge.pumpCount}</dd>
+                </div>
+                <div>
+                  <dt>Total fire capacity</dt>
+                  <dd>{fmt(previewCalc.fire.totalRequiredM3H)} <small>m³/h</small></dd>
+                </div>
+                <div>
+                  <dt>Main fire pumps</dt>
+                  <dd>{previewCalc.fire.pumpCount}</dd>
+                </div>
+                <div>
+                  <dt>Emergency fire pump</dt>
+                  <dd>
+                    {previewCalc.fire.emergencyRequired && previewCalc.fire.emergencyM3H != null
+                      ? <>{fmt(previewCalc.fire.emergencyM3H)} <small>m³/h</small></>
+                      : "n/a"}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <p className="pump-summary-empty">Enter valid principal dimensions to see pump capacity preview.</p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={handleCalculate}
+          disabled={calculating}
+          className="pump-button pump-button-primary pump-summary-calculate no-print"
+        >
+          {calculating ? "Calculating…" : "Calculate pump capacities"}
+        </button>
+      </aside>
+      </div>
 
       <CalculatorPhase
         title="Preview"
@@ -592,7 +680,7 @@ export function PumpCapacitiesCalculator() {
             type="button"
             onClick={handleCalculate}
             disabled={calculating}
-            className="rounded-lg bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            className="pump-button pump-button-primary"
           >
             {calculating ? "Calculating…" : "Calculate pump capacities"}
           </button>
@@ -600,14 +688,14 @@ export function PumpCapacitiesCalculator() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={!reportData || exportingPdf}
-            className="rounded-lg bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            className="pump-button"
           >
             {exportingPdf ? "PDF…" : "Download PDF"}
           </button>
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+          <div ref={errorRef} className="pump-error" role="alert">
             <p className="font-medium">Cannot calculate — fix the following:</p>
             <ul className="mt-2 list-inside list-disc space-y-1">
               {error.split("\n").map((line, i) => (
@@ -626,7 +714,7 @@ export function PumpCapacitiesCalculator() {
         {result && (
           <div ref={resultsRef} className="space-y-6">
             <div
-              className={`rounded-lg border px-4 py-3 text-center text-base font-bold ${complianceBannerClass(reportData?.overallPass ?? null)}`}
+              className={`pump-banner rounded-lg border px-4 py-3 text-center text-base font-bold ${complianceBannerClass(reportData?.overallPass ?? null)}`}
             >
               {reportData?.overallLabel}
             </div>
@@ -654,6 +742,7 @@ export function PumpCapacitiesCalculator() {
           </div>
         )}
       </CalculatorPhase>
-    </ToolLayout>
+      </div>
+    </div>
   );
 }
