@@ -6,6 +6,7 @@ import {
   type Heating,
   type Surface,
 } from "./calculation";
+import { CARGO_TEMPERATURES } from "./tno/comparison";
 import {
   CARGO_IDS,
   cargoDefaults,
@@ -108,6 +109,7 @@ export function applyHeating(heating: Heating, tank: TankConditions): Heating {
           ? String(tankVolume(tank))
           : heating.values.volume,
       final: tank.temperature,
+      initial: String(CARGO_TEMPERATURES[tank.cargo].voyage),
       specificHeat: tank.specificHeat,
       density: tank.density,
     },
@@ -164,30 +166,17 @@ export function calculateTank(surfaces: Surface[], heating: Heating, tank: TankC
   return result;
 }
 
-export type ComparisonMode = "reference" | "common";
-
 export function compareAllCargoes(
   surfaces: Surface[],
   heating: Heating,
   tank: TankConditions,
-  mode: ComparisonMode,
 ) {
   return CARGO_IDS.map((id: CargoChoice) => {
-    let conditions: TankConditions;
-    if (id === tank.cargo) {
-      conditions = { ...tank };
-    } else {
-      conditions = selectCargo(tank, id);
-    }
-    if (mode === "common") {
-      conditions.temperature = tank.temperature;
-    } else if (id !== "custom") {
-      conditions.temperature = String(cargoDefaults(id).temperature);
-    }
+    const conditions = selectCargo(tank, id);
     const structural = calculateTank(surfaces, heating, conditions);
     return {
       id,
-      label: id === "custom" ? "Custom cargo" : cargoDefaults(id).label,
+      label: cargoDefaults(id).label,
       temperature: numeric(conditions.temperature),
       structural: structural.errors.length ? null : structural.totalLoss,
       structuralError: structural.errors[0],

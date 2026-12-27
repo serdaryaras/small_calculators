@@ -10,7 +10,6 @@ import {
 } from "@/lib/structural-heat-loss/cargo";
 import type {
   compareAllCargoes,
-  ComparisonMode,
 } from "@/lib/structural-heat-loss/shared";
 
 function fmt(n: number | null | undefined, digits = 2) {
@@ -30,7 +29,7 @@ function SourceLink({ source }: { source: Source | null }) {
 }
 
 export function CargoProperties({ tank }: { tank: TankConditions }) {
-  const defaults = tank.cargo === "custom" ? null : cargoDefaults(tank.cargo);
+  const defaults = cargoDefaults(tank.cargo);
   const rows: [string, string, Source | null, string][] = [
     [
       "Steel conductivity",
@@ -43,26 +42,26 @@ export function CargoProperties({ tank }: { tank: TankConditions }) {
     [
       "Cargo thermal conductivity",
       `${tank.conductivity} W/(m·K)`,
-      defaults?.conductivitySource ?? null,
-      defaults?.conductivityNote ?? "",
+      defaults.conductivitySource,
+      defaults.conductivityNote ?? "",
     ],
     [
       "Cargo specific heat",
       `${tank.specificHeat} kJ/(kg·K)`,
-      defaults?.specificHeatSource ?? null,
-      defaults?.specificHeatNote ?? "",
+      defaults.specificHeatSource,
+      defaults.specificHeatNote ?? "",
     ],
     [
       "Cargo density",
       `${tank.density} kg/m³`,
-      defaults?.densitySource ?? null,
-      defaults?.densityNote ?? "",
+      defaults.densitySource,
+      defaults.densityNote ?? "",
     ],
     [
       "Cargo kinematic viscosity",
       `${tank.viscosity} cSt`,
-      tank.viscosityChanged ? null : defaults?.viscositySource ?? null,
-      tank.viscosityChanged ? "Entered constant viscosity" : defaults?.viscosityReference ?? "",
+      tank.viscosityChanged ? null : defaults.viscositySource,
+      tank.viscosityChanged ? "Entered constant viscosity" : defaults.viscosityReference ?? "",
     ],
   ];
   return (
@@ -96,13 +95,9 @@ type Rows = ReturnType<typeof compareAllCargoes>;
 
 export function CargoComparison({
   rows,
-  mode,
-  onMode,
   selected,
 }: {
   rows: Rows;
-  mode: ComparisonMode;
-  onMode: (mode: ComparisonMode) => void;
   selected: TankConditions["cargo"];
 }) {
   const maxStructural = Math.max(...rows.map((r) => r.structural ?? -Infinity));
@@ -112,21 +107,9 @@ export function CargoComparison({
       <h3 className="section-card__header">Cargo comparison</h3>
       <div>
         <p className="structural-note" style={{ marginBottom: 16 }}>
-          Heat loss for all {CARGO_IDS.length} cargoes in the same tank. The highest value is
-          shown in bold.
+          Heat loss for all {CARGO_IDS.length} cargoes in the same tank, each at its TNO
+          reference temperature. The highest value is shown in bold.
         </p>
-        <div className="structural-field" style={{ marginBottom: 16, maxWidth: 420 }}>
-          <label htmlFor="structural-comparison-mode">Comparison temperatures</label>
-          <select
-            id="structural-comparison-mode"
-            value={mode}
-            onChange={(e) => onMode(e.target.value as ComparisonMode)}
-          >
-            <option value="reference">TNO reference temperature for each cargo</option>
-            <option value="common">Same cargo temperature for all cargoes</option>
-          </select>
-        </div>
-
         <div className="structural-table-wrap">
           <table className="structural-table structural-comparison-table">
             <thead>

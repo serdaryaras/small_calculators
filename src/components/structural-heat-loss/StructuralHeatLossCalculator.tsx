@@ -32,9 +32,9 @@ import {
   tankVolume,
   calculateTank,
   compareAllCargoes,
-  type ComparisonMode,
 } from "@/lib/structural-heat-loss/shared";
 import { CargoComparison, CargoProperties } from "./CargoComparison";
+import { CARGO_TEMPERATURES } from "@/lib/structural-heat-loss/tno/comparison";
 import "./structural-heat-loss.css";
 
 function fmt(n: number, digits = 2): string {
@@ -91,7 +91,6 @@ export function StructuralHeatLossCalculator() {
   const [surfaces, setSurfaces] = useState<Surface[]>(createPrismaticSurfaces);
   const [heating, setHeating] = useState(defaultHeating);
   const [tank, setTank] = useState<TankConditions>(defaultTank);
-  const [comparisonMode, setComparisonMode] = useState<ComparisonMode>("reference");
   const [open, setOpen] = useState<Record<number, boolean>>({ 1: true });
 
   const calculation = useMemo(
@@ -99,8 +98,8 @@ export function StructuralHeatLossCalculator() {
     [surfaces, heating, tank],
   );
   const comparison = useMemo(
-    () => compareAllCargoes(surfaces, heating, tank, comparisonMode),
-    [surfaces, heating, tank, comparisonMode],
+    () => compareAllCargoes(surfaces, heating, tank),
+    [surfaces, heating, tank],
   );
   const valid = calculation.errors.length === 0;
 
@@ -146,13 +145,12 @@ export function StructuralHeatLossCalculator() {
     setSurfaces(createPrismaticSurfaces());
     setHeating(defaultHeating());
     setTank(defaultTank());
-    setComparisonMode("reference");
     setOpen({ 1: true });
   }
 
   const heatingFields = HEATING_FIELDS.filter(
     (field: FieldDef) =>
-      !["final", "specificHeat", "density"].includes(field.key) &&
+      !["final", "initial", "specificHeat", "density"].includes(field.key) &&
       !(field.key === "volume" && tank.volumeMode === "tank") &&
       (heating.mode === "heat" ||
         !["volume", "duration", "initial"].includes(field.key)),
@@ -252,15 +250,14 @@ export function StructuralHeatLossCalculator() {
                             {cargoDefaults(id).label}
                           </option>
                         ))}
-                        <option value="custom">Custom cargo</option>
                       </select>
                     </div>
-                    <NumberField
-                      id="structural-common-temperature"
-                      label="Cargo temperature (°C)"
-                      value={tank.temperature}
-                      onChange={(value) => setTank((prev) => ({ ...prev, temperature: value }))}
-                    />
+                    <div className="structural-field">
+                      <span className="structural-field-label">Cargo temperature (°C)</span>
+                      <output id="structural-common-temperature" className="structural-output">
+                        {tank.temperature}
+                      </output>
+                    </div>
                     <NumberField
                       id="structural-sea"
                       label="Sea water temperature (°C)"
@@ -273,72 +270,7 @@ export function StructuralHeatLossCalculator() {
                       value={tank.air}
                       onChange={(value) => setTank((prev) => ({ ...prev, air: value }))}
                     />
-                    <div className="structural-field">
-                      <label htmlFor="structural-steel-mode">Steel</label>
-                      <select
-                        id="structural-steel-mode"
-                        value={tank.steelMode}
-                        onChange={(e) => {
-                          const mode = e.target.value as TankConditions["steelMode"];
-                          setTank((prev) => ({
-                            ...prev,
-                            steelMode: mode,
-                            steel: mode === "custom" ? steelValue(prev) : prev.steel,
-                          }));
-                        }}
-                      >
-                        <option value="eurocode">Carbon steel — EN 1993-1-2</option>
-                        <option value="custom">Enter steel conductivity</option>
-                      </select>
-                    </div>
-                    {tank.steelMode === "custom" ? (
-                      <NumberField
-                        id="structural-steel"
-                        label="Steel conductivity (W/(m·K))"
-                        value={tank.steel}
-                        onChange={(value) => setTank((prev) => ({ ...prev, steel: value }))}
-                      />
-                    ) : (
-                      <div className="structural-field">
-                        <span className="structural-field-label">Steel conductivity (W/(m·K))</span>
-                        <output id="structural-steel-value" className="structural-output">
-                          {steelValue(tank)}
-                        </output>
-                      </div>
-                    )}
                   </div>
-                  <p className="structural-note">
-                    These conditions apply to all tank surfaces. Selecting a cargo loads its
-                    properties and its reference temperature from the TNO calculator.
-                  </p>
-                  <details className="structural-details" style={{ marginTop: 0 }}>
-                    <summary>Edit cargo properties</summary>
-                    <div className="structural-panel-body" style={{ padding: "16px 0 0" }}>
-                      {(
-                        [
-                          ["conductivity", "Cargo thermal conductivity (W/(m·K))"],
-                          ["specificHeat", "Cargo specific heat (kJ/(kg·K))"],
-                          ["density", "Cargo density (kg/m³)"],
-                          ["viscosity", "Cargo kinematic viscosity (cSt)"],
-                        ] as const
-                      ).map(([key, label]) => (
-                        <NumberField
-                          key={key}
-                          id={`structural-cargo-${key}`}
-                          label={label}
-                          value={tank[key]}
-                          onChange={(value) =>
-                            setTank((prev) => ({
-                              ...prev,
-                              [key]: value,
-                              ...(key === "viscosity" ? { viscosityChanged: true } : {}),
-                            }))
-                          }
-                        />
-                      ))}
-                    </div>
-                  </details>
-                  <CargoProperties tank={tank} />
                 </Section>
 
                 <Section title="Tank surfaces">
@@ -534,6 +466,13 @@ export function StructuralHeatLossCalculator() {
                           </select>
                         </div>
                       )}
+                      {heating.mode === "heat" && (
+                        <p className="structural-note" id="structural-heating-temperatures">
+                          {String(CARGO_TEMPERATURES[tank.cargo].voyage) === tank.temperature
+                            ? `Voyage and unloading temperatures are both ${tank.temperature} °C. The heating power covers heat loss only.`
+                            : `Heating from ${CARGO_TEMPERATURES[tank.cargo].voyage} °C (voyage) to ${tank.temperature} °C (unloading), using TNO reference temperatures.`}
+                        </p>
+                      )}
                       <div className="structural-panel-body" style={{ padding: 0 }}>
                         {heatingFields.map((field) => (
                           <NumberField
@@ -557,6 +496,48 @@ export function StructuralHeatLossCalculator() {
                     </>
                   )}
                 </Section>
+                <details className="structural-details" id="structural-advanced" style={{ marginTop: 0 }}>
+                  <summary>Advanced material properties</summary>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 20, paddingTop: 16 }}>
+                  <div className="structural-panel-body" style={{ padding: 0 }}>
+                    <div className="structural-field">
+                      <label htmlFor="structural-steel-mode">Steel</label>
+                      <select
+                        id="structural-steel-mode"
+                        value={tank.steelMode}
+                        onChange={(e) => {
+                          const mode = e.target.value as TankConditions["steelMode"];
+                          setTank((prev) => ({
+                            ...prev,
+                            steelMode: mode,
+                            steel: mode === "custom" ? steelValue(prev) : prev.steel,
+                          }));
+                        }}
+                      >
+                        <option value="eurocode">Carbon steel — EN 1993-1-2</option>
+                        <option value="custom">Enter steel conductivity</option>
+                      </select>
+                    </div>
+                    {tank.steelMode === "custom" ? (
+                      <NumberField
+                        id="structural-steel"
+                        label="Steel conductivity (W/(m·K))"
+                        value={tank.steel}
+                        onChange={(value) => setTank((prev) => ({ ...prev, steel: value }))}
+                      />
+                    ) : (
+                      <div className="structural-field">
+                        <span className="structural-field-label">Steel conductivity (W/(m·K))</span>
+                        <output id="structural-steel-value" className="structural-output">
+                          {steelValue(tank)}
+                        </output>
+                      </div>
+                    )}
+                  </div>
+                  <CargoProperties tank={tank} />
+                  </div>
+                </details>
+
               </div>
             </section>
           </div>
@@ -720,8 +701,6 @@ export function StructuralHeatLossCalculator() {
           <div style={{ marginTop: 36 }}>
             <CargoComparison
               rows={comparison}
-              mode={comparisonMode}
-              onMode={setComparisonMode}
               selected={tank.cargo}
             />
           </div>
