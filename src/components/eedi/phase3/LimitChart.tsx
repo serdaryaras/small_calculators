@@ -91,7 +91,7 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
   if (!Number.isFinite(yMax) || yMax <= 0) {
     return (
       <div ref={ref} className="eedi-chart">
-        <p className="eedi-empty">Grafiği görmek için gemi büyüklüğünü (DWT ve GT) girin.</p>
+        <p className="eedi-empty">Enter the ship size (DWT and GT) to view the chart.</p>
       </div>
     );
   }
@@ -146,7 +146,7 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
             height={height}
             viewBox={`0 0 ${width} ${height}`}
             role="img"
-            aria-label={`Gemi büyüklüğüne göre EEDI sınırı. Ulaşılan EEDI ${formatNumber(result.attained)}, gerekli EEDI ${formatNumber(limit)}.`}
+            aria-label={`EEDI limit by ship size. Attained EEDI ${formatNumber(result.attained)}, required EEDI ${formatNumber(limit)}.`}
             data-testid="chart-limits"
             onPointerMove={onPointer}
             onPointerDown={onPointer}
@@ -240,10 +240,10 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
             {limits.length > 0 && (
               <g fill="var(--e-fg)" fontSize="12" fontWeight="500">
                 <text x={right - 10} y={pad.t + 20} textAnchor="end">
-                  Sınırın üstü
+                  Above limit
                 </text>
                 <text x={(hasNoLimitZone ? x(threshold) : pad.l) + 10} y={bottom - 11}>
-                  Uygun bölge
+                  Compliant zone
                 </text>
               </g>
             )}
@@ -288,10 +288,10 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
             </g>
             <g fill="var(--e-muted)" fontSize="12">
               <text x={pad.l} y={bottom + 35}>
-                Dikey: EEDI
+                Vertical: EEDI
               </text>
               <text x={right} y={bottom + 35} textAnchor="end">
-                Büyüklük ({unit}, logaritmik)
+                Size ({unit}, logarithmic)
               </text>
             </g>
           </svg>
@@ -300,7 +300,7 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
               <svg width="26" height="6" aria-hidden="true">
                 <line x1="0" x2="26" y1="3" y2="3" stroke="var(--e-primary)" strokeWidth="2.5" />
               </svg>
-              Faz 3 sınırı
+              Phase 3 limit
             </li>
             <li>
               <svg width="26" height="6" aria-hidden="true">
@@ -314,23 +314,23 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
                   strokeDasharray="6 4"
                 />
               </svg>
-              Referans hattı
+              Reference line
             </li>
             {hasNoLimitZone && (
               <li>
                 <span className="eedi-hatch" aria-hidden="true" />
-                {formatNumber(threshold, 0)} {unit} altında sınır yok
+                No limit below {formatNumber(threshold, 0)} {unit}
               </li>
             )}
           </ul>
           {selected !== null && selectedReq && (
             <p className="eedi-chart-readout" data-testid="text-chart-readout">
-              <span className="eedi-num">{formatNumber(selected, 0)}</span> {unit}: sınır{" "}
+              <span className="eedi-num">{formatNumber(selected, 0)}</span> {unit}: limit{" "}
               <span className="eedi-num">
-                {selectedReq.value === null ? "yok" : formatNumber(selectedReq.value)}
+                {selectedReq.value === null ? "none" : formatNumber(selectedReq.value)}
               </span>
-              , referans <span className="eedi-num">{formatNumber(selectedReq.reference.value)}</span>
-              <span className="eedi-hint eedi-block">Başka bir büyüklüğü okumak için grafiğe dokunun.</span>
+              , reference <span className="eedi-num">{formatNumber(selectedReq.reference.value)}</span>
+              <span className="eedi-hint eedi-block">Touch the chart to read the values for another size.</span>
             </p>
           )}
         </>

@@ -68,13 +68,13 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
   ].filter(Boolean).length;
 
   const factorSummary = [
-    "Buz sınıfı",
-    v.tanker && "mekik ve kimyasal tanker",
-    v.gas && "LNG kargosu",
-    input.shipType === "bulk" && "ambar hacmi",
+    "Ice class",
+    v.tanker && "shuttle and chemical tankers",
+    v.gas && "LNG cargo",
+    input.shipType === "bulk" && "hold volume",
     v.csr && "CSR",
-    v.dwt && "yapısal güçlendirme",
-    v.generalCargo && "vinçler ve rampalar",
+    v.dwt && "structural enhancement",
+    v.generalCargo && "cranes and ramps",
   ]
     .filter(Boolean)
     .join(", ");
@@ -82,11 +82,11 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
   const dimensionsEnabled = v.generalCargo ? input.applyFjGeneralCargo : input.applyFjRoro;
 
   return (
-    <form aria-label="Gemi verileri" onSubmit={(event) => event.preventDefault()}>
-      <Section title="Gemi">
+    <form aria-label="Ship data" onSubmit={(event) => event.preventDefault()}>
+      <Section title="Ship">
         <div className="eedi-grid">
           <div className="eedi-field eedi-full">
-            <label htmlFor={nameId}>Gemi / proje adı</label>
+            <label htmlFor={nameId}>Ship / project name</label>
             <input
               id={nameId}
               className="eedi-control eedi-text"
@@ -98,7 +98,7 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
           </div>
           <SelectField
             full
-            label="Gemi tipi"
+            label="Ship type"
             value={input.shipType}
             options={SHIP_TYPES}
             onChange={(type) => onChange(changeShipType(input, type))}
@@ -107,18 +107,18 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
           <p className="eedi-full eedi-hint" data-testid="text-phase">
             {phaseDescription(input.shipType, input.dwt)}
           </p>
-          {v.dwt && num("dwt", "DWT (dedveyt)", "input-dwt", { unit: "t", large: true })}
-          {v.gt && num("gt", "GT (gros tonaj)", "input-gt", { large: true })}
-          {num("vref", "Referans hız (Vref)", "input-vref", { unit: "kn" })}
+          {v.dwt && num("dwt", "DWT (deadweight)", "input-dwt", { unit: "t", large: true })}
+          {v.gt && num("gt", "GT (gross tonnage)", "input-gt", { large: true })}
+          {num("vref", "Reference speed (Vref)", "input-vref", { unit: "kn" })}
         </div>
       </Section>
 
       {v.lng && (
-        <Section title="LNG sevk sistemi">
+        <Section title="LNG propulsion system">
           <div className="eedi-grid">
             <SelectField
               full
-              label="Sevk tipi"
+              label="Propulsion type"
               value={input.lngPropulsion}
               options={LNG_PROPULSION}
               onChange={(lngPropulsion) => update({ lngPropulsion })}
@@ -126,17 +126,17 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
             />
             {v.dieselElectric && (
               <>
-                {num("lngMotorOutputKw", "Motor çıkışı MPP", "input-lng-motor-output", {
+                {num("lngMotorOutputKw", "Motor output MPP", "input-lng-motor-output", {
                   unit: "kW",
                   large: true,
                 })}
-                {num("lngElectricEfficiency", "Elektrik verimi η", "input-lng-efficiency")}
+                {num("lngElectricEfficiency", "Electrical efficiency η", "input-lng-efficiency")}
               </>
             )}
             {input.paeMode === "formula" ? (
               <SelectField
                 full
-                label="Buharlaşan gaz (BOG) sistemi"
+                label="Boil-off gas (BOG) system"
                 value={input.lngBog}
                 options={LNG_BOG}
                 onChange={(lngBog) => update({ lngBog })}
@@ -144,20 +144,20 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
               />
             ) : (
               <p className="eedi-full eedi-hint">
-                PAE manuel girildiği için BOG sisteminin gücünü de bu değere ekleyin.
+                Since PAE is entered manually, include the power of the BOG system in this value.
               </p>
             )}
             {input.paeMode === "formula" && input.lngBog === "reliquefaction" && (
               <>
-                {num("lngTankM3", "LNG tank kapasitesi", "input-lng-tank", {
+                {num("lngTankM3", "LNG tank capacity", "input-lng-tank", {
                   unit: "m³",
                   large: true,
                   optional: true,
                 })}
-                {num("lngBorPctDay", "Buharlaşma oranı (BOR)", "input-lng-bor", { unit: "%/gün" })}
-                {num("lngRreliq", "Yeniden sıvılaştırılan BOG oranı", "input-lng-rreliq", {
+                {num("lngBorPctDay", "Boil-off rate (BOR)", "input-lng-bor", { unit: "%/day" })}
+                {num("lngRreliq", "Fraction of BOG reliquefied", "input-lng-rreliq", {
                   full: true,
-                  hint: "0 ile 1 arasında",
+                  hint: "Between 0 and 1",
                 })}
               </>
             )}
@@ -166,16 +166,16 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
       )}
 
       {v.cruise && (
-        <Section title="Sevk motorları">
+        <Section title="Propulsion motors">
           <div className="eedi-grid">
-            {num("ptiRatedKw", "Toplam anma gücü", "input-pti", { unit: "kW", large: true })}
-            {num("generatorEfficiency", "Jeneratör verimi ηGen", "input-generator-efficiency")}
+            {num("ptiRatedKw", "Total rated power", "input-pti", { unit: "kW", large: true })}
+            {num("generatorEfficiency", "Generator efficiency ηGen", "input-generator-efficiency")}
           </div>
         </Section>
       )}
 
       {v.dieselElectric && (
-        <Section title="Jeneratör makineleri (sevk)">
+        <Section title="Generator engines (propulsion)">
           <FuelFields
             spec={input.mainEngines[0] ?? input.aux}
             onChange={(patch) => {
@@ -185,34 +185,34 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
                 updateEngine(0, patch);
               }
             }}
-            point="%75 MCR"
+            point="75% MCR"
             testId="main-0"
           />
         </Section>
       )}
 
       {v.engineList && (
-        <Section title={input.mainEngines.length > 1 ? "Ana makineler" : "Ana makine"}>
+        <Section title={input.mainEngines.length > 1 ? "Main engines" : "Main engine"}>
           <div className="eedi-engines">
             {input.mainEngines.map((engine, index) => (
               <div key={index} data-testid={`group-engine-${index}`}>
                 {input.mainEngines.length > 1 && (
                   <div className="eedi-item-heading">
-                    <h3>Makine {index + 1}</h3>
+                    <h3>Engine {index + 1}</h3>
                     <button
                       type="button"
                       className="eedi-remove"
-                      aria-label={`Makine ${index + 1} kaldır`}
+                      aria-label={`Remove engine ${index + 1}`}
                       data-testid={`button-remove-engine-${index}`}
                       onClick={() => update({ mainEngines: input.mainEngines.filter((_, i) => i !== index) })}
                     >
-                      Kaldır
+                      Remove
                     </button>
                   </div>
                 )}
                 <NumberField
                   large
-                  label="MCR (kurulu güç)"
+                  label="MCR (installed power)"
                   unit="kW"
                   value={engine.mcrKw}
                   onChange={(mcrKw) => updateEngine(index, { mcrKw })}
@@ -221,7 +221,7 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
                 <FuelFields
                   spec={engine}
                   onChange={(patch) => updateEngine(index, patch)}
-                  point="%75 MCR"
+                  point="75% MCR"
                   testId={`main-${index}`}
                 />
               </div>
@@ -241,25 +241,25 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
               });
             }}
           >
-            + Makine ekle
+            + Add engine
           </button>
         </Section>
       )}
 
-      <Section title="Yardımcı makine ve PAE">
+      <Section title="Auxiliary engine and PAE">
         <FuelFields
           spec={input.aux}
           onChange={(patch) => update({ aux: { ...input.aux, ...patch } })}
-          point={v.cruise ? "%75 MCR" : "%50 MCR"}
+          point={v.cruise ? "75% MCR" : "50% MCR"}
           testId="aux"
         />
         <fieldset className="eedi-radio eedi-mt-lg">
-          <legend>Yardımcı güç PAE</legend>
+          <legend>Auxiliary power PAE</legend>
           <div>
             {(
               [
-                ["formula", "Formülle"],
-                ["manual", "Güç tablosundan"],
+                ["formula", "Formula"],
+                ["manual", "Power table"],
               ] as const
             ).map(([value, label]) => (
               <label key={value}>
@@ -276,8 +276,8 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
           </div>
           <p className="eedi-hint">
             {input.paeMode === "formula"
-              ? "MEPC.364(79) madde 2.2.5.6"
-              : "Elektrik güç tablosundaki değer (EPT-EEDI)"}
+              ? "MEPC.364(79) paragraph 2.2.5.6"
+              : "Value from the electrical power table (EPT-EEDI)"}
           </p>
         </fieldset>
         {input.paeMode === "manual" && (
@@ -288,9 +288,9 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
       </Section>
 
       {v.dimensions && (
-        <Section title="Ana boyutlar">
+        <Section title="Main dimensions">
           <Toggle
-            label={v.generalCargo ? "Genel kargo fj faktörünü uygula" : "Ro-ro fj faktörünü uygula"}
+            label={v.generalCargo ? "Apply general cargo fj factor" : "Apply ro-ro fj factor"}
             checked={dimensionsEnabled}
             onChange={(checked) =>
               update(v.generalCargo ? { applyFjGeneralCargo: checked } : { applyFjRoro: checked })
@@ -300,9 +300,9 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
           {dimensionsEnabled && (
             <div className="eedi-grid eedi-mt">
               {num("lpp", "Lpp", "input-lpp", { unit: "m" })}
-              {num("bs", "Genişlik Bs", "input-bs", { unit: "m" })}
+              {num("bs", "Breadth Bs", "input-bs", { unit: "m" })}
               {num("ds", "Draft ds", "input-ds", { unit: "m" })}
-              {num("displacementM3", "Deplasman hacmi", "input-displacement", {
+              {num("displacementM3", "Displacement volume", "input-displacement", {
                 unit: "m³",
                 large: true,
               })}
@@ -312,31 +312,31 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
       )}
 
       <Advanced
-        title="Düzeltme faktörleri"
+        title="Correction factors"
         summary={factorSummary}
         active={activeFactors}
         testId="button-section-factors"
       >
         <SelectField
           full={!v.cb}
-          label="Buz sınıfı"
+          label="Ice class"
           value={input.iceClass}
           options={ICE_CLASSES}
           onChange={(iceClass) => update({ iceClass })}
           testId="select-ice-class"
         />
-        {v.cb && num("cb", "Blok katsayısı Cb", "input-cb")}
+        {v.cb && num("cb", "Block coefficient Cb", "input-cb")}
         {v.tanker && (
           <div className="eedi-full">
             <Toggle
-              label="Mekik tanker"
-              hint="Yedekli sevk sistemine sahip 80.000–160.000 DWT tankerler"
+              label="Shuttle tanker"
+              hint="Tankers of 80,000–160,000 DWT with redundant propulsion"
               checked={input.shuttleTanker}
               onChange={(shuttleTanker) => update({ shuttleTanker })}
               testId="toggle-shuttle"
             />
             <Toggle
-              label="Kimyasal tanker"
+              label="Chemical tanker"
               checked={input.chemicalTanker}
               onChange={(chemicalTanker) => update({ chemicalTanker })}
               testId="toggle-chemical"
@@ -346,8 +346,8 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
         {v.gas && (
           <div className="eedi-full">
             <Toggle
-              label="LNG taşıyan gaz taşıyıcı"
-              hint="Doğrudan dizel sevk"
+              label="Gas carrier carrying LNG"
+              hint="Direct diesel propulsion"
               checked={input.gasCarrierLng}
               onChange={(gasCarrierLng) => update({ gasCarrierLng })}
               testId="toggle-gas-lng"
@@ -357,7 +357,7 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
         {v.cubic &&
           num(
             "cargoCubicM3",
-            input.shipType === "bulk" ? "Kargo ambarı kapasitesi" : "Kargo tankı kapasitesi",
+            input.shipType === "bulk" ? "Cargo hold capacity" : "Cargo tank capacity",
             "input-cargo-cubic",
             {
               unit: "m³",
@@ -366,14 +366,14 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
               full: true,
               hint:
                 input.shipType === "bulk"
-                  ? "DWT / kapasite oranı 0,55'in altındaysa fc uygulanır."
-                  : "fc faktörü için gereklidir.",
+                  ? "fc applies when the DWT / capacity ratio is below 0.55."
+                  : "Required for the fc factor.",
             },
           )}
         {v.csr && (
           <div className="eedi-full">
             <Toggle
-              label="Ortak Yapısal Kurallar (CSR)"
+              label="Common Structural Rules (CSR)"
               checked={input.csr}
               onChange={(csr) => update({ csr })}
               testId="toggle-csr"
@@ -382,36 +382,36 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
         )}
         {v.csr &&
           input.csr &&
-          num("lightweight", "Boş gemi ağırlığı (LWT)", "input-lightweight", {
+          num("lightweight", "Lightweight (LWT)", "input-lightweight", {
             unit: "t",
             large: true,
             optional: true,
             full: true,
           })}
         {v.dwt &&
-          num("dwtReferenceDesign", "Referans tasarım DWT", "input-dwt-reference", {
+          num("dwtReferenceDesign", "Reference design DWT", "input-dwt-reference", {
             unit: "t",
             large: true,
             optional: true,
             full: true,
-            hint: "Gönüllü yapısal güçlendirme varsa, güçlendirilmemiş tasarımın DWT değeri",
+            hint: "For voluntary structural enhancement, the DWT of the design without enhancement",
           })}
         {v.generalCargo && (
           <>
             <div className="eedi-full">
-              <h3 className="eedi-subheading">Gemi vinçleri</h3>
-              {input.cranes.length === 0 && <p className="eedi-hint">Vinç yok; vinçler için fl = 1.</p>}
+              <h3 className="eedi-subheading">Ship cranes</h3>
+              {input.cranes.length === 0 && <p className="eedi-hint">No cranes; fl = 1 for cranes.</p>}
               {input.cranes.map((crane, index) => (
                 <div className="eedi-crane" key={index}>
                   <NumberField
-                    label={`Vinç ${index + 1} SWL`}
+                    label={`Crane ${index + 1} SWL`}
                     unit="t"
                     value={crane.swl}
                     onChange={(swl) => updateCrane(index, { swl })}
                     testId={`input-crane-swl-${index}`}
                   />
                   <NumberField
-                    label="Erişim"
+                    label="Reach"
                     unit="m"
                     value={crane.reach}
                     onChange={(reach) => updateCrane(index, { reach })}
@@ -420,11 +420,11 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
                   <button
                     type="button"
                     className="eedi-remove"
-                    aria-label={`Vinç ${index + 1} kaldır`}
+                    aria-label={`Remove crane ${index + 1}`}
                     data-testid={`button-remove-crane-${index}`}
                     onClick={() => update({ cranes: input.cranes.filter((_, i) => i !== index) })}
                   >
-                    Kaldır
+                    Remove
                   </button>
                 </div>
               ))}
@@ -441,77 +441,77 @@ export function EediForm({ input, onChange }: { input: EediInput; onChange: (inp
                   })
                 }
               >
-                + Vinç ekle
+                + Add crane
               </button>
             </div>
-            {num("fSideloader", "Yandan yükleyici faktörü", "input-f-sideloader", {
-              hint: "Yoksa 1",
+            {num("fSideloader", "Side loader factor", "input-f-sideloader", {
+              hint: "1 if not applicable",
             })}
-            {num("fRoroRamp", "Ro-ro rampası faktörü", "input-f-roro-ramp", { hint: "Yoksa 1" })}
+            {num("fRoroRamp", "Ro-ro ramp factor", "input-f-roro-ramp", { hint: "1 if not applicable" })}
           </>
         )}
       </Advanced>
 
       {!v.cruise && (
         <Advanced
-          title={v.engineList ? "Şaft jeneratörü, şaft motoru, güç sınırlaması" : "Şaft motoru"}
+          title={v.engineList ? "Shaft generator, shaft motor, power limitation" : "Shaft motor"}
           summary={
-            v.engineList ? "PTO, PTI ve doğrulanmış sevk gücü sınırı" : "PTI anma gücü ve jeneratör verimi"
+            v.engineList ? "PTO, PTI and verified propulsion power limit" : "PTI rated power and generator efficiency"
           }
           active={activePower}
           testId="button-section-power"
         >
           {v.engineList && (
             <>
-              {num("ptoRatedKw", "Şaft jeneratörü (PTO) anma elektrik çıkışı", "input-pto", {
+              {num("ptoRatedKw", "Shaft generator (PTO) rated electrical output", "input-pto", {
                 unit: "kW",
                 large: true,
                 optional: true,
                 full: true,
                 hint:
                   input.limitedPowerKw > 0
-                    ? "Güç sınırlaması girildiği için PTO düşümü kullanılmıyor."
+                    ? "The PTO deduction is not used because a power limitation has been entered."
                     : undefined,
               })}
-              {num("limitedPowerKw", "Sınırlandırılmış sevk gücü", "input-limited-power", {
+              {num("limitedPowerKw", "Limited propulsion power", "input-limited-power", {
                 unit: "kW",
                 large: true,
                 optional: true,
                 full: true,
-                hint: "Doğrulanmış teknik sınırlama varsa girin (PTO seçenek 2)",
+                hint: "Enter a verified technical limitation, if applicable (PTO option 2)",
               })}
             </>
           )}
-          {num("ptiRatedKw", "Şaft motoru (PTI) anma güç tüketimi", "input-pti", {
+          {num("ptiRatedKw", "Shaft motor (PTI) rated power consumption", "input-pti", {
             unit: "kW",
             large: true,
             optional: true,
             full: true,
           })}
           {input.ptiRatedKw > 0 &&
-            num("generatorEfficiency", "Jeneratör verimi ηGen", "input-generator-efficiency", {
+            num("generatorEfficiency", "Generator efficiency ηGen", "input-generator-efficiency", {
               full: true,
             })}
         </Advanced>
       )}
 
       <Advanced
-        title="Yenilikçi enerji verimliliği"
-        summary="Rüzgâr destekli sevk, atık ısı, güneş enerjisi vb."
+        title="Innovative energy efficiency"
+        summary="Wind-assisted propulsion, waste heat, solar energy, etc."
         active={[input.peffKw > 0, input.paeEffKw > 0].filter(Boolean).length}
         testId="button-section-innovative"
       >
-        {num("peffKw", "Ana makine güç azaltımı Peff", "input-peff", {
+        {num("peffKw", "Main engine power reduction Peff", "input-peff", {
           unit: "kW",
           large: true,
           optional: true,
         })}
-        {num("paeEffKw", "Yardımcı güç azaltımı PAEeff", "input-pae-eff", {
+        {num("paeEffKw", "Auxiliary power reduction PAEeff", "input-pae-eff", {
           unit: "kW",
           large: true,
           optional: true,
         })}
-        {num("feff", "Kullanılabilirlik faktörü feff", "input-feff", { full: true })}
+        {num("feff", "Availability factor feff", "input-feff", { full: true })}
       </Advanced>
     </form>
   );

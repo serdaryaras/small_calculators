@@ -86,17 +86,17 @@ export function formatNumber(
   useGrouping = true,
 ): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const text = new Intl.NumberFormat("tr-TR", {
+  const text = new Intl.NumberFormat("en-US", {
     maximumFractionDigits,
     minimumFractionDigits,
     useGrouping,
   }).format(value);
-  return /^-[\d.,]*$/.test(text) && Number(text.replace(/\./g, "").replace(",", ".")) === 0
+  return /^-[\d.,]*$/.test(text) && Number(text.replace(/,/g, "")) === 0
     ? text.slice(1)
     : text;
 }
 
-/** Accepts Turkish decimal commas and decimal points. */
+/** Accepts English decimal points and thousands separators, and supports decimal commas. */
 export function parseNumber(value: string, large = false): number {
   const text = value.trim();
   if (text === "") return NaN;
@@ -105,13 +105,13 @@ export function parseNumber(value: string, large = false): number {
   let normalized: string;
   if (comma >= 0 && dot >= 0) {
     normalized = comma > dot ? text.replace(/\./g, "").replace(",", ".") : text.replace(/,/g, "");
-  } else if (comma >= 0) {
-    normalized =
-      large && /^[1-9]\d{0,2}(,\d{3})+$/.test(text) && text.split(",").length > 2
-        ? text.replace(/,/g, "")
-        : text.replace(",", ".");
   } else if (dot >= 0) {
-    normalized = large && /^[1-9]\d{0,2}(\.\d{3})+$/.test(text) ? text.replace(/\./g, "") : text;
+    normalized =
+      large && /^[1-9]\d{0,2}(\.\d{3})+$/.test(text) && text.split(".").length > 2
+        ? text.replace(/\./g, "")
+        : text;
+  } else if (comma >= 0) {
+    normalized = large && /^[1-9]\d{0,2}(,\d{3})+$/.test(text) ? text.replace(/,/g, "") : text.replace(",", ".");
   } else {
     normalized = text;
   }
@@ -119,31 +119,31 @@ export function parseNumber(value: string, large = false): number {
 }
 
 const SHIP_TYPES = {
-    bulk: "Dökme yük gemisi",
+    bulk: "Bulk carrier",
     tanker: "Tanker",
-    container: "Konteyner gemisi",
-    gas: "Gaz taşıyıcı",
-    lng: "LNG taşıyıcı",
-    generalCargo: "Genel kargo gemisi",
-    reefer: "Soğutmalı yük gemisi",
-    combination: "Kombine taşıyıcı",
-    roroVehicle: "Ro-ro yük gemisi (araç taşıyıcı)",
-    roroCargo: "Ro-ro yük gemisi",
-    ropax: "Ro-ro yolcu gemisi",
-    cruise: "Kruvaziyer gemi (konvansiyonel olmayan sevk)",
+    container: "Container ship",
+    gas: "Gas carrier",
+    lng: "LNG carrier",
+    generalCargo: "General cargo ship",
+    reefer: "Refrigerated cargo carrier",
+    combination: "Combination carrier",
+    roroVehicle: "Ro-ro cargo ship (vehicle carrier)",
+    roroCargo: "Ro-ro cargo ship",
+    ropax: "Ro-ro passenger ship",
+    cruise: "Cruise passenger ship (non-conventional propulsion)",
   },
   FUELS = {
-    mdo: { label: "Dizel / Gaz yağı (MDO/MGO)", cf: 3.206 },
-    lfo: { label: "Hafif fuel oil (LFO)", cf: 3.151 },
-    hfo: { label: "Ağır fuel oil (HFO)", cf: 3.114 },
-    propane: { label: "LPG (Propan)", cf: 3 },
-    butane: { label: "LPG (Bütan)", cf: 3.03 },
-    ethane: { label: "Etan", cf: 2.927 },
+    mdo: { label: "Diesel / gas oil (MDO/MGO)", cf: 3.206 },
+    lfo: { label: "Light fuel oil (LFO)", cf: 3.151 },
+    hfo: { label: "Heavy fuel oil (HFO)", cf: 3.114 },
+    propane: { label: "LPG (propane)", cf: 3 },
+    butane: { label: "LPG (butane)", cf: 3.03 },
+    ethane: { label: "Ethane", cf: 2.927 },
     lng: { label: "LNG", cf: 2.75 },
-    methanol: { label: "Metanol", cf: 1.375 },
-    ethanol: { label: "Etanol", cf: 1.913 },
+    methanol: { label: "Methanol", cf: 1.375 },
+    ethanol: { label: "Ethanol", cf: 1.913 },
   },
-  ICE_CLASSES = { none: "Buz sınıfı yok", IC: "IC", IB: "IB", IA: "IA", IAS: "IA Super" },
+  ICE_CLASSES = { none: "No ice class", IC: "IC", IB: "IB", IA: "IA", IAS: "IA Super" },
   fuelSpec = (sfc: number, fuel: FuelType = "mdo"): FuelSpec => ({
     dualFuel: false,
     fuel: fuel,
@@ -157,7 +157,7 @@ const SHIP_TYPES = {
     fdfGas: 1,
   }),
   EXAMPLE_INPUT: EediInput = {
-    shipName: "Örnek Kamsarmax",
+    shipName: "Example Kamsarmax",
     shipType: "bulk",
     dwt: 82e3,
     gt: 44e3,
@@ -230,7 +230,7 @@ const SHIP_TYPES = {
   minimumSize = (shipType: ShipType) => Math.min(...REDUCTION_RANGES[shipType].map((value1) => value1.min));
 
 function phaseDescription(shipType: ShipType, dwt: number) {
-  return `Faz 3 (${shipType === "container" || shipType === "generalCargo" || shipType === "lng" || shipType === "cruise" || (shipType === "gas" && dwt >= 15e3) ? "1 Nisan 2022" : "1 Ocak 2025"} ve sonrası sözleşmeler)`;
+  return `Phase 3 (contracts on or after ${shipType === "container" || shipType === "generalCargo" || shipType === "lng" || shipType === "cruise" || (shipType === "gas" && dwt >= 15e3) ? "1 April 2022" : "1 January 2025"})`;
 }
 
 function referenceLine(input: EediInput) {
@@ -362,19 +362,19 @@ function calculateEedi(input: EediInput) {
     needsGt = shipType === "cruise" || shipType === "roroVehicle" || shipType === "ropax",
     positive = (value: number) => Number.isFinite(value) && value > 0;
   if (shipType !== "cruise" && !positive(input.dwt)) {
-    errors.push("DWT sıfırdan büyük olmalı.");
+    errors.push("DWT must be greater than zero.");
   }
   if (needsGt && !positive(input.gt)) {
-    errors.push("GT sıfırdan büyük olmalı.");
+    errors.push("GT must be greater than zero.");
   }
   if (!positive(input.vref)) {
-    errors.push("Referans hız (Vref) sıfırdan büyük olmalı.");
+    errors.push("Reference speed (Vref) must be greater than zero.");
   }
   if (
     !electricPropulsion &&
     (input.mainEngines.length === 0 || input.mainEngines.some((engine) => !positive(engine.mcrKw)))
   ) {
-    errors.push("Geçerli MCR değerine sahip en az bir ana makine girin.");
+    errors.push("Enter at least one main engine with a valid MCR value.");
   }
   const fuelSpecs: FuelSpec[] = [
     ...(dieselElectric
@@ -394,41 +394,41 @@ function calculateEedi(input: EediInput) {
         : !positive(engine2.sfc),
     )
   ) {
-    errors.push("Özgül yakıt tüketimi (SFC) ve çift yakıt oranı değerlerini kontrol edin.");
+    errors.push("Check the specific fuel consumption (SFC) and dual fuel ratio values.");
   }
   if (input.paeMode === "manual" && !(input.paeManualKw >= 0)) {
-    errors.push("PAE değeri geçersiz.");
+    errors.push("The PAE value is invalid.");
   }
   if (dieselElectric && (!positive(input.lngMotorOutputKw) || !positive(input.lngElectricEfficiency))) {
-    errors.push("Dizel-elektrik LNG taşıyıcı için motor gücünü ve verimi girin.");
+    errors.push("Enter the motor power and efficiency for the diesel-electric LNG carrier.");
   }
   if (input.ptiRatedKw > 0 && !positive(input.generatorEfficiency)) {
-    errors.push("Jeneratör verimini girin.");
+    errors.push("Enter the generator efficiency.");
   }
   if (shipType === "cruise") {
     if (!positive(input.ptiRatedKw)) {
-      errors.push("Kruvaziyer gemi için sevk motorlarının anma gücünü girin.");
+      errors.push("Enter the rated power of the propulsion motors for the cruise passenger ship.");
     }
     if (input.paeMode !== "manual") {
       warnings.push(
-        "Kruvaziyer gemilerde PAE değerini elektrik güç tablosundan (EPT-EEDI) girin; SFC, MCR'nin %75'indeki değer olmalı.",
+        "For cruise passenger ships, enter the PAE value from the electrical power table (EPT-EEDI); SFC must be the value at 75% of MCR.",
       );
     }
   }
   const optionalValues: [number, string][] = [
-    [input.ptoRatedKw, "Şaft jeneratörü (PTO)"],
-    [input.ptiRatedKw, "Şaft motoru (PTI)"],
-    [input.limitedPowerKw, "Sınırlandırılmış sevk gücü"],
+    [input.ptoRatedKw, "Shaft generator (PTO)"],
+    [input.ptiRatedKw, "Shaft motor (PTI)"],
+    [input.limitedPowerKw, "Limited propulsion power"],
     [input.peffKw, "Peff"],
     [input.paeEffKw, "PAEeff"],
     [input.feff, "feff"],
   ];
   for (const [value, label] of optionalValues) {
-    if (!Number.isFinite(value) || value < 0) errors.push(`${label} için sıfır veya pozitif bir sayı girin.`);
+    if (!Number.isFinite(value) || value < 0) errors.push(`Enter zero or a positive number for ${label}.`);
   }
   if (isLng && input.paeMode === "formula" && input.lngBog === "reliquefaction") {
     if ([input.lngTankM3, input.lngBorPctDay, input.lngRreliq].some((v) => !Number.isFinite(v) || v < 0)) {
-      errors.push("Yeniden sıvılaştırma değerleri için sıfır veya pozitif bir sayı girin.");
+      errors.push("Enter zero or a positive number for the reliquefaction values.");
     }
   }
 
@@ -440,7 +440,7 @@ function calculateEedi(input: EediInput) {
     ptiPower = input.ptiRatedKw > 0 ? (0.75 * input.ptiRatedKw) / input.generatorEfficiency : 0,
     auxiliaryBase = (dieselElectric ? input.lngMotorOutputKw : totalMcr) + ptiPower / 0.75;
   let pae = 0,
-    paeFormula = "Elektrik güç tablosu (manuel)";
+    paeFormula = "Electrical power table (manual)";
   if (input.paeMode === "manual") {
     pae = input.paeManualKw;
   } else {
@@ -448,7 +448,7 @@ function calculateEedi(input: EediInput) {
     paeFormula = auxiliaryBase >= 1e4 ? "0.025 × (ΣMCR + ΣPPTI/0.75) + 250" : "0.05 × (ΣMCR + ΣPPTI/0.75)";
     if (isLng && input.lngBog === "reliquefaction") {
       pae += input.lngTankM3 * (input.lngBorPctDay / 100) * 15.142165885765282 * input.lngRreliq;
-      paeFormula += " + yeniden sıvılaştırma";
+      paeFormula += " + reliquefaction";
     }
   }
   let enginePowers: number[] = [],
@@ -467,7 +467,7 @@ function calculateEedi(input: EediInput) {
     else if (input.ptoRatedKw > 0) {
       const ptoDeduction = Math.min(loadFactor * input.ptoRatedKw, steam ? totalPower : pae);
       if (loadFactor * input.ptoRatedKw > ptoDeduction) {
-        warnings.push("Şaft jeneratörü düşümü PAE ile sınırlandırıldı (PTO seçenek 1).");
+        warnings.push("The shaft generator deduction was limited to PAE (PTO option 1).");
       }
       totalPower = Math.max(0, totalPower - ptoDeduction);
     }
@@ -484,11 +484,11 @@ function calculateEedi(input: EediInput) {
             sum3 + ((engine6.dualFuel ? engine6.gasSfc : engine6.sfc) * enginePowers[index]) / 1e3,
           0,
         );
-      paeFormula += " + yüksek basınçlı kompresör";
+      paeFormula += " + high-pressure compressor";
     } else {
       if (input.lngBog === "compressorLow") {
         pae += 0.02 * pme;
-        paeFormula += " + düşük basınçlı kompresör";
+        paeFormula += " + low-pressure compressor";
       }
     }
   }
@@ -505,7 +505,7 @@ function calculateEedi(input: EediInput) {
       [minCoefficient, minExponent] = icePower.min[input.iceClass];
     fj *= factor(
       "fj-ice",
-      "fj (buz sınıfı)",
+      "fj (ice class)",
       Math.min(1, Math.max(icePowerRatio, minCoefficient * Math.pow(input.dwt, minExponent))),
       "MEPC.364(79) Table 1",
     );
@@ -514,8 +514,8 @@ function calculateEedi(input: EediInput) {
     (shipType === "tanker" &&
       input.shuttleTanker &&
       (input.dwt >= 8e4 && input.dwt <= 16e4
-        ? (fj *= factor("fj-shuttle", "fj (mekik tanker)", 0.77, "Yedekli sevk sistemi"))
-        : warnings.push("Mekik tanker faktörü yalnızca 80.000–160.000 DWT arasında uygulanır.")),
+        ? (fj *= factor("fj-shuttle", "fj (shuttle tanker)", 0.77, "Redundant propulsion system"))
+        : warnings.push("The shuttle tanker factor applies only between 80,000 and 160,000 DWT.")),
     shipType === "generalCargo" && input.applyFjGeneralCargo)
   )
     if (positive(input.lpp) && positive(input.bs) && positive(input.ds) && positive(input.displacementM3)) {
@@ -526,11 +526,11 @@ function calculateEedi(input: EediInput) {
         blockCoefficient = input.displacementM3 / (input.lpp * input.bs * input.ds);
       fj *= factor(
         "fj-gc",
-        "fj (genel kargo)",
+        "fj (general cargo)",
         Math.min(1, 0.174 / (Math.pow(froudeVolumetric, 2.3) * Math.pow(blockCoefficient, 0.3))),
         `Fn∇=${formatNumber(froudeVolumetric, 3)}, Cb=${formatNumber(blockCoefficient, 3)}`,
       );
-    } else warnings.push("Genel kargo fj faktörü için Lpp, Bs, ds ve deplasman hacmi gerekli; 1 kullanıldı.");
+    } else warnings.push("Lpp, Bs, ds and displacement volume are required for the general cargo fj factor; 1 was used.");
   if ((shipType === "roroCargo" || shipType === "ropax") && input.applyFjRoro)
     if (positive(input.lpp) && positive(input.bs) && positive(input.ds) && positive(input.displacementM3)) {
       const [fnExponent, lengthBeamExponent, beamDraftExponent, lengthDispExponent] =
@@ -543,13 +543,13 @@ function calculateEedi(input: EediInput) {
             Math.pow(input.bs / input.ds, beamDraftExponent) *
             Math.pow(input.lpp / Math.cbrt(input.displacementM3), lengthDispExponent));
       fj *= factor("fj-roro", "fj (ro-ro)", Math.min(1, roroFactor), `FnL=${formatNumber(froudeLength, 3)}`);
-    } else warnings.push("Ro-ro fj faktörü için Lpp, Bs, ds ve deplasman hacmi gerekli; 1 kullanıldı.");
+    } else warnings.push("Lpp, Bs, ds and displacement volume are required for the ro-ro fj factor; 1 was used.");
   let fi = 1;
   if (input.iceClass !== "none" && shipType !== "cruise") {
     const [iceBase, iceCoefficient] = ICE_CAPACITY_FACTORS[input.iceClass];
     fi *= factor(
       "fi-ice",
-      "fi (buz takviyesi)",
+      "fi (ice strengthening)",
       iceBase + iceCoefficient / input.dwt,
       "MEPC.364(79) Table 2",
     );
@@ -557,9 +557,9 @@ function calculateEedi(input: EediInput) {
     if (referenceCb && positive(input.cb)) {
       fi *= factor(
         "fi-cb",
-        "fi (Cb iyileştirmesi)",
+        "fi (Cb correction)",
         Math.max(1, referenceCb / input.cb),
-        `Referans Cb = ${formatNumber(referenceCb, 2, 0)}`,
+        `Reference Cb = ${formatNumber(referenceCb, 2, 0)}`,
       );
     }
   }
@@ -567,20 +567,20 @@ function calculateEedi(input: EediInput) {
     if (positive(input.lightweight)) {
       fi *= factor("fi-csr", "fi (CSR)", 1 + (0.08 * input.lightweight) / input.dwt, "1 + 0.08 × LWT/DWT");
     } else {
-      warnings.push("CSR faktörü için boş gemi ağırlığını (LWT) girin.");
+      warnings.push("Enter the lightweight (LWT) for the CSR factor.");
     }
   }
   if (input.dwtReferenceDesign > 0 && shipType !== "cruise") {
     if (input.dwtReferenceDesign >= input.dwt) {
       fi *= factor(
         "fi-vse",
-        "fi (gönüllü yapısal güçlendirme)",
+        "fi (voluntary structural enhancement)",
         input.dwtReferenceDesign / input.dwt,
-        "Referans DWT / güçlendirilmiş DWT",
+        "Reference DWT / enhanced DWT",
       );
     } else {
       warnings.push(
-        "Referans tasarım DWT değeri mevcut DWT'den küçük olamaz; yapısal güçlendirme faktörü uygulanmadı.",
+        "Reference design DWT cannot be less than the current DWT; the structural enhancement factor was not applied.",
       );
     }
   }
@@ -596,13 +596,13 @@ function calculateEedi(input: EediInput) {
     ((shipType === "tanker" && input.chemicalTanker) || (shipType === "gas" && input.gasCarrierLng)) &&
     densityRatio === null
   ) {
-    warnings.push("fc için kargo tankı kapasitesini girin; 1 kullanıldı.");
+    warnings.push("Enter the cargo tank capacity for fc; 1 was used.");
   }
   if (densityRatio !== null) {
     if (shipType === "tanker" && densityRatio < 0.98) {
       fc = factor(
         "fc",
-        "fc (kimyasal tanker)",
+        "fc (chemical tanker)",
         Math.pow(densityRatio, -0.7) - 0.014,
         `R=${formatNumber(densityRatio, 3)}`,
       );
@@ -610,7 +610,7 @@ function calculateEedi(input: EediInput) {
     if (shipType === "gas") {
       fc = factor(
         "fc",
-        "fc (LNG taşıyan gaz taşıyıcı)",
+        "fc (gas carrier carrying LNG)",
         Math.pow(densityRatio, -0.56),
         `R=${formatNumber(densityRatio, 3)}`,
       );
@@ -618,7 +618,7 @@ function calculateEedi(input: EediInput) {
     if (shipType === "bulk" && densityRatio < 0.55) {
       fc = factor(
         "fc",
-        "fc (hafif yük taşıyan dökme yük gemisi)",
+        "fc (bulk carrier carrying light cargo)",
         Math.pow(densityRatio, -0.15),
         `R=${formatNumber(densityRatio, 3)}`,
       );
@@ -637,18 +637,18 @@ function calculateEedi(input: EediInput) {
     if (input.cranes.length > 0) {
       fl *= factor(
         "fl-crane",
-        "fl (vinçler)",
+        "fl (cranes)",
         1 +
           input.cranes.reduce((sum4, crane) => sum4 + 0.0519 * crane.swl * crane.reach + 32.11, 0) /
             input.dwt,
-        `${input.cranes.length} vinç`,
+        `${input.cranes.length} ${input.cranes.length === 1 ? "crane" : "cranes"}`,
       );
     }
     if (input.fSideloader !== 1 && positive(input.fSideloader)) {
-      fl *= factor("fl-side", "fl (yandan yükleyici)", input.fSideloader, "Manuel giriş");
+      fl *= factor("fl-side", "fl (side loader)", input.fSideloader, "Manual input");
     }
     if (input.fRoroRamp !== 1 && positive(input.fRoroRamp)) {
-      fl *= factor("fl-roro", "fl (ro-ro rampası)", input.fRoroRamp, "Manuel giriş");
+      fl *= factor("fl-roro", "fl (ro-ro ramp)", input.fRoroRamp, "Manual input");
     }
   }
   let fm = 1;
@@ -656,7 +656,7 @@ function calculateEedi(input: EediInput) {
     fm = factor("fm", "fm (IA / IA Super)", 1.05, "MEPC.364(79) 2.2.19");
   }
   if (fuelSpecs.some((engine7) => engine7.dualFuel && engine7.fdfGas >= 0.5)) {
-    warnings.push("fDFgas ≥ 0,5: gaz birincil yakıt olarak kabul edilir (fDFgas = 1).");
+    warnings.push("fDFgas ≥ 0.5: gas is considered the primary fuel (fDFgas = 1).");
   }
   const auxEmission = fuelEmission(input.aux),
     mainCo2 =
@@ -677,14 +677,14 @@ function calculateEedi(input: EediInput) {
     !errors.length &&
     !(Number.isFinite(numerator) && Number.isFinite(denominator) && numerator > 0 && denominator > 0)
   ) {
-    errors.push("Bu değerlerle geçerli bir sonuç hesaplanamıyor.");
+    errors.push("A valid result cannot be calculated with these values.");
   }
   const valid = errors.length === 0,
     attained = valid ? numerator / denominator : null,
     required = valid ? requiredEedi(input) : null;
   if (required && !required.applicable) {
     warnings.push(
-      "Bu gemi tipi ve büyüklüğü için Faz 3 gerekli EEDI sınırı yok; yalnızca ulaşılan EEDI gösteriliyor.",
+      "There is no Phase 3 required EEDI limit for this ship type and size; only the attained EEDI is shown.",
     );
   }
   const round2 = (value3: number) => Math.round(value3 * 100) / 100,
@@ -695,24 +695,24 @@ function calculateEedi(input: EediInput) {
       ? [
           {
             id: "capacity",
-            label: "Kapasite",
+            label: "Capacity",
             formula: shipType === "container" ? "0.70 × DWT" : shipType === "cruise" ? "GT" : "DWT",
             value: capacity,
             unit: shipType === "cruise" ? "GT" : "t",
           },
           {
             id: "pme",
-            label: "Ana makine gücü ΣPME",
+            label: "Main engine power ΣPME",
             formula: dieselElectric ? "0.83 × MPP / η" : steam ? "0.83 × MCR" : "0.75 × (MCR − PTO)",
             value: pme,
             unit: "kW",
           },
-          { id: "pae", label: "Yardımcı güç PAE", formula: paeFormula, value: pae, unit: "kW" },
+          { id: "pae", label: "Auxiliary power PAE", formula: paeFormula, value: pae, unit: "kW" },
           ...(ptiPower > 0
             ? [
                 {
                   id: "pti",
-                  label: "Şaft motoru ΣPPTI",
+                  label: "Shaft motor ΣPPTI",
                   formula: "0.75 × PSM / ηGen",
                   value: ptiPower,
                   unit: "kW",
@@ -721,14 +721,14 @@ function calculateEedi(input: EediInput) {
             : []),
           {
             id: "mainCo2",
-            label: "Ana makine CO₂",
+            label: "Main engine CO₂",
             formula: "Πfj × Σ(PME × CF × SFC)",
             value: mainCo2,
             unit: "g/h",
           },
           {
             id: "auxCo2",
-            label: "Yardımcı makine CO₂",
+            label: "Auxiliary engine CO₂",
             formula: "PAE × CF × SFC",
             value: auxCo2,
             unit: "g/h",
@@ -737,7 +737,7 @@ function calculateEedi(input: EediInput) {
             ? [
                 {
                   id: "ptiCo2",
-                  label: "Şaft motoru CO₂",
+                  label: "Shaft motor CO₂",
                   formula: "Πfj × ΣPPTI × CF × SFC",
                   value: ptiCo2,
                   unit: "g/h",
@@ -748,7 +748,7 @@ function calculateEedi(input: EediInput) {
             ? [
                 {
                   id: "innovative",
-                  label: "Yenilikçi teknoloji düşümü",
+                  label: "Innovative technology deduction",
                   formula: "Σfeff × (PAEeff, Peff) × CF × SFC",
                   value: -(innovativeAux + innovativeMain),
                   unit: "g/h",
@@ -757,15 +757,15 @@ function calculateEedi(input: EediInput) {
             : []),
           {
             id: "numerator",
-            label: "Pay (toplam CO₂)",
-            formula: "Toplam emisyon",
+            label: "Numerator (total CO₂)",
+            formula: "Total emissions",
             value: numerator,
             unit: "g/h",
           },
           {
             id: "denominator",
-            label: "Payda (taşıma işi)",
-            formula: "fi × fc × fl × Kapasite × Vref × fm (fw = 1)",
+            label: "Denominator (transport work)",
+            formula: "fi × fc × fl × Capacity × Vref × fm (fw = 1)",
             value: denominator,
             unit: shipType === "cruise" ? "GT·nm/h" : "t·nm/h",
           },
@@ -814,15 +814,15 @@ function calculateEedi(input: EediInput) {
 }
 
 const LNG_PROPULSION = {
-    dieselDirect: "Doğrudan dizel sevk",
-    dieselElectric: "Dizel-elektrik sevk",
-    steam: "Buhar türbini",
+    dieselDirect: "Direct diesel propulsion",
+    dieselElectric: "Diesel-electric propulsion",
+    steam: "Steam turbine",
   },
   LNG_BOG = {
-    none: "Ek sistem yok",
-    reliquefaction: "Yeniden sıvılaştırma tesisi",
-    compressorHigh: "Yüksek basınçlı gaz kompresörü",
-    compressorLow: "Düşük basınçlı gaz kompresörü",
+    none: "No additional system",
+    reliquefaction: "Reliquefaction plant",
+    compressorHigh: "High-pressure gas compressor",
+    compressorLow: "Low-pressure gas compressor",
   };
 
 function inputVisibility(input: EediInput) {
@@ -869,10 +869,10 @@ const formatWithUnit = (value2: number, value3: string, value4 = 2) =>
 
 function fuelDescription(spec: FuelSpec) {
   if (!spec.dualFuel) return `${FUELS[spec.fuel].label}, SFC ${formatWithUnit(spec.sfc, "g/kWh")}`;
-  const description = `Çift yakıt: ${FUELS[spec.gasFuel].label} ${formatWithUnit(spec.gasSfc, "g/kWh")}, pilot ${FUELS[spec.pilotFuel].label} ${formatWithUnit(spec.pilotSfc, "g/kWh")}`,
+  const description = `Dual fuel: ${FUELS[spec.gasFuel].label} ${formatWithUnit(spec.gasSfc, "g/kWh")}, pilot ${FUELS[spec.pilotFuel].label} ${formatWithUnit(spec.pilotSfc, "g/kWh")}`,
     liquid =
       spec.fdfGas < 0.5
-        ? `, sıvı ${FUELS[spec.liquidFuel].label} ${formatWithUnit(spec.liquidSfc, "g/kWh")}`
+        ? `, liquid ${FUELS[spec.liquidFuel].label} ${formatWithUnit(spec.liquidSfc, "g/kWh")}`
         : "";
   return `${description}${liquid}, fDFgas ${formatNumber(spec.fdfGas, 3, 0)}`;
 }
@@ -888,93 +888,93 @@ function inputSummary(input: EediInput) {
   add(visible.dwt, "DWT", formatWithUnit(input.dwt, "t"));
   add(visible.gt, "GT", formatWithUnit(input.gt, ""));
   add(true, "Vref", formatWithUnit(input.vref, "kn"));
-  add(visible.lng, "LNG sevk sistemi", LNG_PROPULSION[input.lngPropulsion]);
+  add(visible.lng, "LNG propulsion system", LNG_PROPULSION[input.lngPropulsion]);
   if (visible.engineList) {
     input.mainEngines.forEach((engine, index) =>
       add(
         true,
-        `Ana makine ${index + 1}`,
+        `Main engine ${index + 1}`,
         `MCR ${formatWithUnit(engine.mcrKw, "kW")}; ${fuelDescription(engine)}`,
       ),
     );
   }
   if (visible.dieselElectric) {
-    add(true, "Sevk motoru çıkışı MPP", formatWithUnit(input.lngMotorOutputKw, "kW"));
-    add(true, "Elektrik verimi η", formatNumber(input.lngElectricEfficiency, 4, 0));
+    add(true, "Propulsion motor output MPP", formatWithUnit(input.lngMotorOutputKw, "kW"));
+    add(true, "Electrical efficiency η", formatNumber(input.lngElectricEfficiency, 4, 0));
     add(
       input.mainEngines.length > 0,
-      "Jeneratör makineleri",
+      "Generator engines",
       input.mainEngines[0] ? fuelDescription(input.mainEngines[0]) : "",
     );
   }
-  add(true, "Yardımcı makine", fuelDescription(input.aux));
+  add(true, "Auxiliary engine", fuelDescription(input.aux));
   add(
     true,
-    "PAE yöntemi",
+    "PAE method",
     input.paeMode === "formula"
-      ? "Formül"
-      : `Elektrik güç tablosu, ${formatWithUnit(input.paeManualKw, "kW")}`,
+      ? "Formula"
+      : `Electrical power table, ${formatWithUnit(input.paeManualKw, "kW")}`,
   );
   const hasBog = visible.lng && input.paeMode === "formula" && input.lngBog !== "none";
   return (
-    add(hasBog, "BOG sistemi", LNG_BOG[input.lngBog]),
+    add(hasBog, "BOG system", LNG_BOG[input.lngBog]),
     hasBog &&
       input.lngBog === "reliquefaction" &&
-      (add(true, "LNG tank kapasitesi", formatWithUnit(input.lngTankM3, "m³")),
+      (add(true, "LNG tank capacity", formatWithUnit(input.lngTankM3, "m³")),
       add(true, "BOR", formatWithUnit(input.lngBorPctDay, "%/day", 4)),
-      add(true, "Yeniden sıvılaştırma oranı", formatNumber(input.lngRreliq, 3, 0))),
+      add(true, "Reliquefaction fraction", formatNumber(input.lngRreliq, 3, 0))),
     add(
       input.ptiRatedKw > 0,
-      visible.cruise ? "Sevk motoru anma gücü" : "Şaft motoru anma gücü",
+      visible.cruise ? "Rated propulsion motor power" : "Rated shaft motor power",
       formatWithUnit(input.ptiRatedKw, "kW"),
     ),
-    add(input.ptiRatedKw > 0, "Jeneratör verimi", formatNumber(input.generatorEfficiency, 4, 0)),
+    add(input.ptiRatedKw > 0, "Generator efficiency", formatNumber(input.generatorEfficiency, 4, 0)),
     add(
       visible.engineList && input.limitedPowerKw > 0,
-      "Sınırlandırılmış sevk gücü",
+      "Limited propulsion power",
       formatWithUnit(input.limitedPowerKw, "kW"),
     ),
     add(
       visible.engineList && input.ptoRatedKw > 0 && !(input.limitedPowerKw > 0),
-      "Şaft jeneratörü anma gücü",
+      "Rated shaft generator power",
       formatWithUnit(input.ptoRatedKw, "kW"),
     ),
     add(input.peffKw > 0, "Peff", formatWithUnit(input.peffKw, "kW")),
     add(input.paeEffKw > 0, "PAEeff", formatWithUnit(input.paeEffKw, "kW")),
     add(input.peffKw > 0 || input.paeEffKw > 0, "feff", formatNumber(input.feff, 3, 0)),
-    add(input.iceClass !== "none", "Buz sınıfı", ICE_CLASSES[input.iceClass]),
-    add(visible.cb, "Blok katsayısı Cb", formatNumber(input.cb, 4, 0)),
+    add(input.iceClass !== "none", "Ice class", ICE_CLASSES[input.iceClass]),
+    add(visible.cb, "Block coefficient Cb", formatNumber(input.cb, 4, 0)),
     ((visible.generalCargo && input.applyFjGeneralCargo) || (visible.roro && input.applyFjRoro)) &&
       (add(
         true,
         "Lpp / Bs / ds",
         `${formatNumber(input.lpp, 2, 0)} / ${formatNumber(input.bs, 2, 0)} / ${formatNumber(input.ds, 2, 0)} m`,
       ),
-      add(true, "Deplasman hacmi", formatWithUnit(input.displacementM3, "m³"))),
-    add(visible.tanker && input.shuttleTanker, "Mekik tanker", "Evet"),
-    add(visible.tanker && input.chemicalTanker, "Kimyasal tanker", "Evet"),
-    add(visible.gas && input.gasCarrierLng, "LNG taşıyan gaz taşıyıcı", "Evet"),
+      add(true, "Displacement volume", formatWithUnit(input.displacementM3, "m³"))),
+    add(visible.tanker && input.shuttleTanker, "Shuttle tanker", "Yes"),
+    add(visible.tanker && input.chemicalTanker, "Chemical tanker", "Yes"),
+    add(visible.gas && input.gasCarrierLng, "Gas carrier carrying LNG", "Yes"),
     add(
       visible.cubic && input.cargoCubicM3 > 0,
-      "Kargo kapasitesi",
+      "Cargo capacity",
       formatWithUnit(input.cargoCubicM3, "m³"),
     ),
-    add(visible.csr && input.csr, "CSR, boş gemi ağırlığı", formatWithUnit(input.lightweight, "t")),
+    add(visible.csr && input.csr, "CSR, lightweight", formatWithUnit(input.lightweight, "t")),
     add(
       visible.dwt && input.dwtReferenceDesign > 0,
-      "Referans tasarım DWT",
+      "Reference design DWT",
       formatWithUnit(input.dwtReferenceDesign, "t"),
     ),
     visible.generalCargo &&
       (input.cranes.forEach((crane, crane2) =>
         add(
           true,
-          `Vinç ${crane2 + 1}`,
+          `Crane ${crane2 + 1}`,
           `SWL ${formatWithUnit(crane.swl, "t")}, reach ${formatWithUnit(crane.reach, "m")}`,
         ),
       ),
-      add(input.fSideloader !== 1, "Yandan yükleyici faktörü", formatNumber(input.fSideloader, 4, 0)),
-      add(input.fRoroRamp !== 1, "Ro-ro rampası faktörü", formatNumber(input.fRoroRamp, 4, 0))),
+      add(input.fSideloader !== 1, "Side loader factor", formatNumber(input.fSideloader, 4, 0)),
+      add(input.fRoroRamp !== 1, "Ro-ro ramp factor", formatNumber(input.fRoroRamp, 4, 0))),
     rows
   );
 }

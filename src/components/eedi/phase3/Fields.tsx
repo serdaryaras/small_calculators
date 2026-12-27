@@ -74,7 +74,7 @@ export function NumberField({
       </div>
       {(hint || invalid) && (
         <p id={`${id}-hint`} className={invalid ? "eedi-hint eedi-error-text" : "eedi-hint"}>
-          {invalid ? "Geçerli bir sayı girin (örnek: 12,5)." : hint}
+          {invalid ? "Enter a valid number (for example: 12.5)." : hint}
         </p>
       )}
     </div>
@@ -177,7 +177,7 @@ export function Advanced({
           <strong>{title}</strong>
           <span>{summary}</span>
         </span>
-        {active > 0 && <span className="eedi-badge">{active} etkin</span>}
+        {active > 0 && <span className="eedi-badge">{active} active</span>}
         <span className="eedi-chevron" aria-hidden="true">
           ⌄
         </span>
@@ -205,7 +205,7 @@ export function FuelFields({
   return (
     <div>
       <Toggle
-        label="Çift yakıt"
+        label="Dual fuel"
         checked={spec.dualFuel}
         onChange={(dualFuel) => onChange({ dualFuel })}
         testId={`toggle-dual-${testId}`}
@@ -213,28 +213,28 @@ export function FuelFields({
       {spec.dualFuel ? (
         <div className="eedi-grid eedi-mt">
           <SelectField
-            label="Gaz yakıt"
+            label="Gas fuel"
             value={spec.gasFuel}
             options={fuelOptions}
             onChange={(gasFuel) => onChange({ gasFuel })}
             testId={`select-gas-fuel-${testId}`}
           />
           <NumberField
-            label="Gaz SFC"
+            label="Gas SFC"
             unit="g/kWh"
             value={spec.gasSfc}
             onChange={(gasSfc) => onChange({ gasSfc })}
             testId={`input-gas-sfc-${testId}`}
           />
           <SelectField
-            label="Pilot yakıt"
+            label="Pilot fuel"
             value={spec.pilotFuel}
             options={fuelOptions}
             onChange={(pilotFuel) => onChange({ pilotFuel })}
             testId={`select-pilot-fuel-${testId}`}
           />
           <NumberField
-            label="Pilot yakıt SFC"
+            label="Pilot fuel SFC"
             unit="g/kWh"
             optional
             value={spec.pilotSfc}
@@ -243,23 +243,23 @@ export function FuelFields({
           />
           <NumberField
             full
-            label="Gaz yakıt bulunabilirlik oranı fDFgas"
+            label="Gas fuel availability factor fDFgas"
             value={spec.fdfGas}
             onChange={(fdfGas) => onChange({ fdfGas })}
             testId={`input-fdfgas-${testId}`}
-            hint="0 ile 1 arasında. 0,5 ve üzerinde gaz birincil yakıttır; altında sıvı yakıt da hesaba katılır."
+            hint="Between 0 and 1. At 0.5 or above, gas is the primary fuel; below 0.5, liquid fuel is also taken into account."
           />
           {!(spec.fdfGas >= 0.5) && (
             <>
               <SelectField
-                label="Sıvı yakıt"
+                label="Liquid fuel"
                 value={spec.liquidFuel}
                 options={fuelOptions}
                 onChange={(liquidFuel) => onChange({ liquidFuel })}
                 testId={`select-liquid-fuel-${testId}`}
               />
               <NumberField
-                label="Sıvı yakıt SFC"
+                label="Liquid fuel SFC"
                 unit="g/kWh"
                 value={spec.liquidSfc}
                 onChange={(liquidSfc) => onChange({ liquidSfc })}
@@ -271,7 +271,7 @@ export function FuelFields({
       ) : (
         <div className="eedi-grid eedi-mt">
           <SelectField
-            label="Yakıt"
+            label="Fuel"
             value={spec.fuel}
             options={fuelOptions}
             onChange={(fuel) => onChange({ fuel })}

@@ -5,11 +5,11 @@ import { SHIP_TYPES, formatNumber, inputSummary, phaseDescription, type EediInpu
 import { explainedCalculation, type EediResult, type ExplainedRow } from "./explanations";
 
 export const EEDI_DISCLAIMER =
-  "Sonuçlar ön tasarım içindir; İdare veya klas kuruluşu tarafından yapılan doğrulamanın yerini almaz. Dayanak: MEPC.364(79), MEPC.410(84), MARPOL Annex VI Kural 22 ve 24.";
+  "Results are for preliminary design and do not replace verification by the Administration or a classification society. References: MEPC.364(79), MEPC.410(84), MARPOL Annex VI Regulations 22 and 24.";
 
 async function dataUrl(url: string): Promise<string> {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Rapor dosyası yüklenemedi: ${url}`);
+  if (!response.ok) throw new Error(`Could not load report file: ${url}`);
   const blob = await response.blob();
   return await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -20,9 +20,9 @@ async function dataUrl(url: string): Promise<string> {
 }
 
 export function complianceLabel(result: EediResult): string {
-  if (result.errors.length > 0) return "Eksik veya geçersiz veri";
-  if (result.compliant === null) return "Sınır uygulanmıyor";
-  return result.compliant ? "Uygun" : "Uygun değil";
+  if (result.errors.length > 0) return "Missing or invalid data";
+  if (result.compliant === null) return "No limit applies";
+  return result.compliant ? "Compliant" : "Non-compliant";
 }
 
 export async function downloadEediPdf(input: EediInput, result: EediResult) {
@@ -50,18 +50,18 @@ export async function downloadEediPdf(input: EediInput, result: EediResult) {
   doc.setFont("Report", "bold");
   doc.setFontSize(16);
   doc.setTextColor(20, 32, 75);
-  doc.text("EEDI Faz 3 Hesap Raporu", 14, 20);
+  doc.text("EEDI Phase 3 Calculation Report", 14, 20);
   doc.setFont("Report", "normal");
   doc.setFontSize(10);
   doc.setTextColor(40, 45, 60);
-  const name = input.shipName.trim() || "Adsız gemi";
+  const name = input.shipName.trim() || "Unnamed ship";
   const nameLines: string[] = doc.splitTextToSize(`${name} — ${SHIP_TYPES[input.shipType]}`, 182);
   doc.text(nameLines, 14, 31);
   const dateY = 31 + nameLines.length * 5;
   doc.setFontSize(8.5);
   doc.text(phaseDescription(input.shipType, input.dwt), 14, dateY);
   doc.text(
-    `Rapor tarihi: ${new Date().toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })}`,
+    `Report date: ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}`,
     14,
     dateY + 5,
   );
@@ -102,31 +102,31 @@ export async function downloadEediPdf(input: EediInput, result: EediResult) {
   };
 
   table(
-    "Sonuç",
-    ["Ulaşılan EEDI", "Gerekli EEDI", "Uygunluk", "Marj"],
+    "Result",
+    ["Attained EEDI", "Required EEDI", "Compliance", "Margin"],
     [
       [
         `${formatNumber(result.attained, 3)} ${result.unit}`,
         result.required?.value == null
-          ? "Sınır yok"
+          ? "No limit"
           : `${formatNumber(result.required.value, 3)} ${result.unit}`,
         complianceLabel(result),
         result.marginPct === null
           ? "—"
-          : `%${formatNumber(Math.abs(result.marginPct), 1)} ${result.marginPct >= 0 ? "sınırın altında" : "sınırın üstünde"}`,
+          : `${formatNumber(Math.abs(result.marginPct), 1)}% ${result.marginPct >= 0 ? "below the limit" : "above the limit"}`,
       ],
     ],
   );
 
   if (result.warnings.length > 0) {
     table(
-      "Uyarılar",
-      ["Açıklama"],
+      "Warnings",
+      ["Explanation"],
       result.warnings.map((warning) => [warning]),
     );
   }
 
-  table("Girdiler", ["Girdi", "Değer"], inputSummary(input), [60, 122]);
+  table("Inputs", ["Input", "Value"], inputSummary(input), [60, 122]);
 
   const explained = explainedCalculation(input, result);
   const rows = (items: ExplainedRow[]) =>
@@ -135,22 +135,22 @@ export async function downloadEediPdf(input: EediInput, result: EediResult) {
         item.label,
         item.formula,
         ...item.substitution,
-        `Sonuç: ${item.value}${item.unit ? ` ${item.unit}` : ""}`,
+        `Result: ${item.value}${item.unit ? ` ${item.unit}` : ""}`,
       ]
         .filter(Boolean)
         .join("\n"),
       item.explanation,
     ]);
 
-  table("Adım adım hesap", ["Hesap ve sonuç", "Açıklama"], rows(explained.steps), [94, 88]);
-  table("Referans hattı ve sınır", ["Hesap ve sonuç", "Açıklama"], rows(explained.limits), [94, 88]);
+  table("Step-by-step calculation", ["Calculation and result", "Explanation"], rows(explained.steps), [94, 88]);
+  table("Reference line and limit", ["Calculation and result", "Explanation"], rows(explained.limits), [94, 88]);
   if (explained.factors.length > 0) {
-    table("Düzeltme faktörleri", ["Hesap ve sonuç", "Açıklama"], rows(explained.factors), [94, 88]);
+    table("Correction factors", ["Calculation and result", "Explanation"], rows(explained.factors), [94, 88]);
   } else {
     table(
-      "Düzeltme faktörleri",
-      ["Açıklama"],
-      [["Bu gemi için etkin düzeltme faktörü yok; fj, fi, fc, fl ve fm değerleri 1'dir."]],
+      "Correction factors",
+      ["Explanation"],
+      [["No correction factors are active for this ship; fj, fi, fc, fl and fm are 1."]],
     );
   }
 
@@ -172,6 +172,6 @@ export async function downloadEediPdf(input: EediInput, result: EediResult) {
       .replace(/[^\w-]+/g, "-")
       .replace(/-+/g, "-")
       .replace(/^-|-$/g, "")
-      .slice(0, 50) || "gemi";
-  doc.save(`EEDI-Raporu-${filename}.pdf`);
+      .slice(0, 50) || "ship";
+  doc.save(`EEDI-Report-${filename}.pdf`);
 }

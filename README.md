@@ -33,7 +33,7 @@ The calculator runs entirely in the browser. Its HTML, compiled JavaScript, styl
 
 ## EEDI calculator
 
-`/eedi` calculates attained and required EEDI for Phase 3 in Turkish. Each calculation step, limit calculation, and correction factor includes its formula, expandable numerical substitution, and an explanation. A PDF report includes the same inputs and explanations.
+`/eedi` calculates attained and required EEDI for Phase 3 in English. Each calculation step, limit calculation, and correction factor includes its formula, expandable numerical substitution, and an explanation. A PDF report includes the same inputs and explanations.
 
 - `src/app/eedi/page.tsx` — subpage and fonts
 - `src/components/eedi/` — calculator interface
