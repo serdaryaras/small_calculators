@@ -57,10 +57,10 @@ export const SURFACE_TYPES: Record<
       temp("external", "External temperature (°C)", "10"),
       f("hThickness", "Horizontal stiffener thickness (mm)", "10"),
       f("hSpacing", "Horizontal stiffener spacing (mm)", "610"),
-      f("hHeight", "Horizontal stiffener width (m)", "0.2"),
+      f("hHeight", "Horizontal stiffener width (mm)", "200"),
       f("vThickness", "Vertical stiffener thickness (mm)", "15"),
       f("vSpacing", "Vertical stiffener spacing (mm)", "1850"),
-      f("vHeight", "Vertical stiffener width (m)", "0.35"),
+      f("vHeight", "Vertical stiffener width (mm)", "350"),
       f("viscosity", "Fuel viscosity at 50 °C (cSt)", "380"),
       f("steel", "Steel conductivity (W/(m·K))", "48"),
     ],
@@ -74,11 +74,11 @@ export const SURFACE_TYPES: Record<
       temp("external", "External temperature (°C)", "-5"),
       f("hThickness", "Floor thickness (mm)", "15"),
       f("hSpacing", "Floor spacing (mm)", "1840"),
-      f("hHeight", "Floor height (m)", "0.3"),
+      f("hHeight", "Floor height (mm)", "300"),
       f("vThickness", "Frame thickness (mm)", "10"),
       f("vSpacing", "Frame spacing (mm)", "650"),
-      f("vHeight", "Frame height (m)", "0.16"),
-      f("boundary", "Boundary layer height (m)", "0.35"),
+      f("vHeight", "Frame height (mm)", "160"),
+      f("boundary", "Boundary layer height (mm)", "350"),
       f("steel", "Steel conductivity (W/(m·K))", "48"),
       f("fuel", "Fuel conductivity (W/(m·K))", "0.12"),
     ],
@@ -94,7 +94,7 @@ export const SURFACE_TYPES: Record<
       f("hSpacing", "Horizontal stiffener spacing (mm)", "610"),
       f("vThickness", "Vertical stiffener thickness (mm)", "11"),
       f("vSpacing", "Vertical stiffener spacing (mm)", "1850"),
-      f("gap", "Cofferdam width (m)", "1.22"),
+      f("gap", "Cofferdam width (mm)", "1220"),
       f("steel", "Steel conductivity (W/(m·K))", "48"),
     ],
   },
@@ -105,12 +105,12 @@ export const SURFACE_TYPES: Record<
       f("width", "Breadth (m)", "6.1"),
       temp("cargo", "Cargo temperature (°C)", "98"),
       temp("external", "External temperature (°C)", "10"),
-      f("boundary", "Boundary layer height (m)", "0.2"),
+      f("boundary", "Boundary layer height (mm)", "200"),
       f("hThickness", "Longitudinal thickness (mm)", "10"),
       f("hSpacing", "Longitudinal spacing (mm)", "650"),
       f("vThickness", "Floor thickness (mm)", "10"),
       f("vSpacing", "Floor spacing (mm)", "1850"),
-      f("gap", "Double bottom height (m)", "1.65"),
+      f("gap", "Double bottom height (mm)", "1650"),
       f("steel", "Steel conductivity (W/(m·K))", "48"),
       f("fuel", "Fuel conductivity (W/(m·K))", "0.12"),
       f("air", "Air conductivity (W/(m·K))", "0.03"),
@@ -126,10 +126,10 @@ export const SURFACE_TYPES: Record<
       f("speed", "Ship speed (kn)", "0", "nonnegative"),
       f("hThickness", "Longitudinal thickness (mm)", "10"),
       f("hSpacing", "Longitudinal spacing (mm)", "650"),
-      f("hHeight", "Longitudinal height (m)", "0.2"),
+      f("hHeight", "Longitudinal height (mm)", "200"),
       f("vThickness", "Floor thickness (mm)", "15"),
       f("vSpacing", "Floor spacing (mm)", "2000"),
-      f("vHeight", "Floor height (m)", "0.5"),
+      f("vHeight", "Floor height (mm)", "500"),
       f("steel", "Steel conductivity (W/(m·K))", "48"),
     ],
   },
@@ -258,8 +258,8 @@ export function calculateSurface(surface: Surface): SurfaceResult {
   const p: Record<string, number> = {};
   for (const field of SURFACE_TYPES[surface.type].fields) {
     p[field.key] = parse(surface.values[field.key], field, errors, `${name} — `);
-    // Structural member thicknesses and spacings are entered in millimeters.
-    if (["hThickness", "hSpacing", "vThickness", "vSpacing"].includes(field.key)) {
+    // All length inputs other than the prismatic tank dimensions are in millimeters.
+    if (field.label.endsWith("(mm)")) {
       p[field.key] /= 1000;
     }
   }
@@ -278,7 +278,11 @@ export function calculateSurface(surface: Surface): SurfaceResult {
 
   const dt = result.delta;
   const add = (label: string, value: number, unit = "", digits = 4) =>
-    result.details.push({ label, value, unit, digits });
+    result.details.push(
+      unit === "m"
+        ? { label, value: value * 1000, unit: "mm", digits: 1 }
+        : { label, value, unit, digits },
+    );
   const W = "W/(m²·K)";
   const steel = p.steel;
 

@@ -573,7 +573,7 @@ export function StructuralHeatLossCalculator() {
                         </div>
                         <div>
                           <dt>Coil length</dt>
-                          <dd>{fmt(calculation.heat.coilLength)} <small>m</small></dd>
+                          <dd>{fmt(calculation.heat.coilLength * 1000)} <small>mm</small></dd>
                         </div>
                       </>
                     )}
@@ -656,7 +656,7 @@ export function StructuralHeatLossCalculator() {
                     <Row id="total-power" label="Total heating power" value={`${fmt(calculation.heat.total)} kW`} />
                     <Row id="lmtd" label="Logarithmic mean temperature difference" value={`${fmt(calculation.heat.lmtd)} K`} />
                     <Row id="coil-area" label="Coil surface area" value={`${fmt(calculation.heat.coilArea)} m²`} />
-                    <Row id="coil-length" label="Coil length" value={`${fmt(calculation.heat.coilLength)} m`} />
+                    <Row id="coil-length" label="Coil length" value={`${fmt(calculation.heat.coilLength * 1000)} mm`} />
                     <Row id="steam-load" label="Steam consumption" value={`${fmt(calculation.heat.steam)} kg/h`} />
                   </dl>
                   <p className="structural-note" style={{ marginTop: 12 }}>
