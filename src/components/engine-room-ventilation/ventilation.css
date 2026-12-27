@@ -1,0 +1,1112 @@
+body:has(.ventilation-app) > header {
+  display: none !important;
+}
+
+body:has(.ventilation-app) > main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.ventilation-app) {
+  background: hsl(165 14% 92%);
+}
+
+.ventilation-app {
+  --background: hsl(165 14% 92%);
+  --foreground: hsl(188 42% 12%);
+  --card: hsl(150 20% 98%);
+  --card-border: hsl(172 12% 80%);
+  --accent: hsl(188 58% 20%);
+  --accent-hover: hsl(189 52% 13%);
+  --muted: hsl(188 14% 36%);
+  --ventilation-panel: hsl(189 52% 13%);
+  --ventilation-panel-line: hsl(187 28% 27%);
+  --ventilation-panel-muted: hsl(172 18% 72%);
+  --ventilation-signal: hsl(21 88% 71%);
+  --ventilation-on-primary: hsl(150 25% 97%);
+  --ventilation-input: hsl(180 10% 55%);
+  --ventilation-secondary: hsl(168 14% 87%);
+  --ventilation-mono: var(--ice-font-mono), "Spline Sans Mono", ui-monospace, monospace;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+  font-family: var(--ice-font-sans), "Archivo", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ventilation-app *,
+.ventilation-app *::before,
+.ventilation-app *::after {
+  box-sizing: border-box;
+}
+
+.ventilation-app :focus-visible {
+  outline: 2px solid hsl(188 58% 26%);
+  outline-offset: 2px;
+}
+
+.ventilation-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.ventilation-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 32px;
+}
+
+.ventilation-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-width: 0;
+}
+
+.ventilation-logo {
+  display: block;
+  width: auto;
+  height: 56px;
+}
+
+.ventilation-app h1,
+.ventilation-app h2,
+.ventilation-app h3 {
+  font-stretch: 116%;
+  letter-spacing: -0.012em;
+  text-transform: none;
+}
+
+.ventilation-app h1 {
+  margin: 0;
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.ventilation-brand p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.ventilation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ventilation-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ventilation-home:hover {
+  color: var(--foreground);
+}
+
+.ventilation-home svg,
+.ventilation-button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ventilation-app .ventilation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #0000001a;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.ventilation-app .ventilation-button:hover:not(:disabled) {
+  background: var(--ventilation-secondary);
+}
+
+.ventilation-app .ventilation-button-primary {
+  background: var(--accent);
+  border-color: hsl(188 58% 12%);
+  color: var(--ventilation-on-primary);
+}
+
+.ventilation-app .ventilation-button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.ventilation-app .ventilation-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ventilation-content {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+.ventilation-intro {
+  margin-bottom: 12px;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+}
+
+.ventilation-rules {
+  margin-bottom: 32px;
+  padding-left: 16px;
+  border-left: 3px solid hsl(12 62% 42%);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.625;
+}
+
+.ventilation-rules strong {
+  color: var(--foreground);
+}
+
+.ventilation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+  gap: 40px;
+  align-items: start;
+}
+
+.ventilation-inputs {
+  min-width: 0;
+}
+
+.ventilation-aside {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.ventilation-summary {
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--ventilation-panel);
+  color: var(--ventilation-on-primary);
+}
+
+.ventilation-app .ventilation-summary h2 {
+  color: var(--ventilation-panel-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: normal;
+}
+
+.ventilation-summary-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.ventilation-summary-main > span {
+  font-family: var(--ventilation-mono);
+  font-size: 3.5rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ventilation-summary-main small {
+  color: var(--ventilation-panel-muted);
+  font-size: 1rem;
+}
+
+.ventilation-summary-note {
+  margin-top: 8px;
+  color: var(--ventilation-signal);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ventilation-summary dl {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ventilation-panel-line);
+}
+
+.ventilation-summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.ventilation-summary dt {
+  color: var(--ventilation-panel-muted);
+  font-size: 0.875rem;
+}
+
+.ventilation-summary dd {
+  font-family: var(--ventilation-mono);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ventilation-summary dd small {
+  color: var(--ventilation-panel-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.ventilation-summary-empty {
+  margin-top: 12px;
+  color: var(--ventilation-panel-muted);
+  font-size: 0.875rem;
+}
+
+.ventilation-app .ventilation-summary-calculate {
+  width: 100%;
+  min-height: 44px;
+}
+
+.ventilation-app .calculator-phase + .calculator-phase,
+.ventilation-app .ventilation-layout + .calculator-phase {
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid var(--card-border);
+}
+
+.ventilation-app .calculator-phase__title {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.ventilation-app .calculator-phase__description {
+  font-size: 0.875rem;
+}
+
+.ventilation-app .calculator-phase__body {
+  gap: 36px;
+}
+
+.ventilation-app .section-card {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ventilation-app .section-card__header {
+  padding: 0 0 12px;
+  background: transparent;
+  border: 0;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.ventilation-app .section-card > div {
+  padding: 0;
+}
+
+.ventilation-app .ventilation-inputs .section-card > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.ventilation-app .section-card .grid {
+  min-width: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--card-border);
+  gap: 12px 20px;
+}
+
+.ventilation-app .ventilation-inputs .section-card .grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.ventilation-app .ventilation-inputs .section-card .grid > div:last-child {
+  width: 100%;
+  margin-top: auto;
+  text-align: left;
+}
+
+.ventilation-app .ventilation-inputs .section-card .grid > div:first-child > p:first-child {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.ventilation-app .ventilation-inputs .section-card .grid > div:first-child > p + p {
+  margin-top: 2px;
+}
+
+.ventilation-app .section-card input:not([type="checkbox"]):not([type="radio"]),
+.ventilation-app .section-card select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ventilation-input);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--ventilation-mono);
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color 0.15s;
+}
+
+.ventilation-app .ventilation-inputs .section-card input[type="text"],
+.ventilation-app .ventilation-inputs .section-card select {
+  font-family: var(--ice-font-sans), "Archivo", "Segoe UI", sans-serif;
+  font-weight: 400;
+}
+
+.ventilation-app .section-card input[type="number"] {
+  text-align: right;
+}
+
+.ventilation-app .section-card input:not([type="checkbox"]):not([type="radio"]):hover,
+.ventilation-app .section-card select:hover {
+  border-color: hsl(188 58% 26%);
+}
+
+.ventilation-app .section-card input:not([type="checkbox"]):not([type="radio"]):focus,
+.ventilation-app .section-card select:focus {
+  outline: none;
+  border-color: hsl(188 58% 26%);
+  box-shadow: 0 0 0 2px hsl(188 58% 26% / 0.25);
+}
+
+.ventilation-app input[type="checkbox"],
+.ventilation-app input[type="radio"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ventilation-app .ventilation-inputs label:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ventilation-input);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.ventilation-app input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.ventilation-choice,
+.ventilation-branch {
+  grid-column: 1 / -1;
+}
+
+.ventilation-app .ventilation-choice {
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+}
+
+.ventilation-app .ventilation-choice-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--ventilation-input);
+  border-radius: 6px;
+  background: var(--card-border);
+}
+
+.ventilation-choice-options label {
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  text-align: center;
+}
+
+.ventilation-choice-options label:has(input:checked) {
+  background: var(--accent);
+  color: var(--ventilation-on-primary);
+}
+
+.ventilation-choice-options input {
+  accent-color: var(--ventilation-on-primary);
+}
+
+.ventilation-app .ventilation-branch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 4px;
+  padding: 12px 0 20px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.ventilation-branch > p {
+  grid-column: 1 / -1;
+}
+
+.ventilation-branch > .grid:last-child {
+  grid-column: 1 / -1;
+}
+
+.ventilation-value {
+  font-family: var(--ventilation-mono);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ventilation-error {
+  padding: 16px;
+  border: 1px solid hsl(8 66% 40%);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: hsl(14 52% 91%);
+  color: hsl(8 66% 32%);
+  font-size: 0.875rem;
+}
+
+.ventilation-app .ventilation-banner {
+  text-align: left;
+  font-weight: 600;
+  border-left-width: 4px;
+}
+
+@media (max-width: 1023px) {
+  .ventilation-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .ventilation-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 767px) {
+  .ventilation-header-inner {
+    padding: 20px 16px;
+  }
+
+  .ventilation-logo {
+    height: 48px;
+  }
+
+  .ventilation-app h1 {
+    font-size: 1.5rem;
+  }
+
+  .ventilation-content {
+    padding: 20px 16px 36px;
+  }
+
+  .ventilation-home,
+  .ventilation-app .ventilation-button {
+    min-height: 44px;
+  }
+
+  .ventilation-home {
+    padding: 0 8px 0 0;
+  }
+
+  .ventilation-summary {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 639px) {
+  .ventilation-brand > div {
+    flex: 1 1 100%;
+  }
+
+  .ventilation-app .ventilation-inputs .section-card > div,
+  .ventilation-app .ventilation-branch,
+  .ventilation-app .ventilation-choice-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  body:has(.ventilation-app) {
+    background: #fff;
+  }
+
+  .ventilation-app {
+    --background: #fff;
+    --card: #fff;
+    min-height: 0;
+    background: #fff;
+  }
+
+  .ventilation-content {
+    padding: 0;
+  }
+
+  .ventilation-layout {
+    display: block;
+  }
+
+  .ventilation-aside {
+    margin-top: 20px;
+  }
+
+  .ventilation-summary {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    break-inside: avoid;
+  }
+
+  .ventilation-app .calculator-phase__header {
+    display: block !important;
+  }
+
+  .ventilation-app .section-card .grid {
+    break-inside: avoid;
+  }
+}
+
+@media screen {
+  .ventilation-app .ventilation-print-title {
+    display: none;
+  }
+}
+
+@media print {
+  .ventilation-app .ventilation-print-title {
+    margin-bottom: 12px;
+  }
+}
+
+
+.ventilation-compartments-description {
+  grid-column: 1 / -1;
+  margin-bottom: -8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.625;
+}
+
+.ventilation-app .ventilation-branch + .ventilation-branch {
+  border-top: 0;
+}
+
+.ventilation-branch-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.ventilation-app .ventilation-delete {
+  color: hsl(8 66% 40%);
+  border-color: hsl(8 66% 40% / 0.35);
+}
+
+.ventilation-app .ventilation-delete:hover:not(:disabled) {
+  background: hsl(14 52% 91%);
+}
+
+.ventilation-app .ventilation-default-machinery {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px dashed var(--card-border);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 0.875rem;
+}
+
+.ventilation-add-compartment {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 639px) {
+  .ventilation-app .ventilation-add-compartment .ventilation-button {
+    width: 100%;
+  }
+}
+
+/* Preserve fallback metrics while local fonts are loading. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0.00%;
+  size-adjust: 98.70%;
+}
+@font-face {
+  font-family: "Spline Sans Mono Fallback";
+  src: local("Arial");
+  ascent-override: 71.59%;
+  descent-override: 17.57%;
+  line-gap-override: 0.00%;
+  size-adjust: 134.59%;
+}
+@font-face {
+  font-family: "STIX Two Text Fallback";
+  src: local("Times New Roman");
+  ascent-override: 72.67%;
+  descent-override: 22.70%;
+  line-gap-override: 23.84%;
+  size-adjust: 104.86%;
+}
+
+.ventilation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ventilation-field > label {
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ventilation-field p,
+.ventilation-note {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.ventilation-field > input,
+.ventilation-field > select {
+  margin-top: auto;
+}
+
+.ventilation-app .ventilation-surface {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--card-border);
+}
+
+.ventilation-surface-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ventilation-surface-heading span:last-child {
+  color: var(--muted);
+  font-family: var(--ventilation-mono);
+  font-weight: 400;
+}
+
+.ventilation-full {
+  grid-column: 1 / -1;
+}
+
+.ventilation-note {
+  font-size: 0.8125rem;
+}
+
+.ventilation-app .ventilation-inputs .ventilation-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ventilation-input);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.ventilation-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ventilation-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ventilation-table th,
+.ventilation-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--card-border);
+  vertical-align: top;
+}
+
+.ventilation-table th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.ventilation-table .ventilation-numeric {
+  text-align: right;
+  font-family: var(--ventilation-mono);
+  white-space: nowrap;
+}
+
+.ventilation-table tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+.ventilation-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+}
+
+.ventilation-result-list {
+  margin: 0;
+}
+
+.ventilation-result-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 0.875rem;
+}
+
+.ventilation-result-list dt {
+  color: var(--muted);
+}
+
+.ventilation-result-list dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--ventilation-mono);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ventilation-formula {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--card-border);
+  font-family: var(--ice-font-serif), "STIX Two Text", serif;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.ventilation-warnings {
+  margin: 0;
+  padding: 12px 16px 12px 36px;
+  border-left: 3px solid hsl(12 62% 42%);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.ventilation-error ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+@media (max-width: 767px) {
+  .ventilation-app .ventilation-surface,
+  .ventilation-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ventilation-table {
+    font-size: 0.75rem;
+  }
+
+  .ventilation-table th,
+  .ventilation-table td {
+    padding: 10px 4px;
+  }
+
+  .ventilation-table .ventilation-numeric {
+    white-space: normal;
+  }
+
+  .ventilation-table .ventilation-secondary {
+    display: none;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 767px) {
+  .ventilation-app .ventilation-surface {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .ventilation-app .ventilation-surface,
+  .ventilation-table tr,
+  .ventilation-result-list > div {
+    break-inside: avoid;
+  }
+
+  .ventilation-app .ventilation-surface {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ventilation-app .ventilation-inputs .section-card > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ventilation-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .ventilation-table-wrap {
+    overflow: visible;
+  }
+
+  .ventilation-table .ventilation-secondary {
+    display: table-cell;
+  }
+
+  .ventilation-app input:disabled {
+    opacity: 1;
+    -webkit-text-fill-color: var(--foreground);
+  }
+}
+
+.ventilation-app .ventilation-inputs .ventilation-item {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--card);
+}
+
+.ventilation-app .ventilation-inputs .ventilation-excluded {
+  background: transparent;
+  border-style: dashed;
+}
+
+.ventilation-item-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ventilation-app .ventilation-item-footer .ventilation-button {
+  min-height: 32px;
+  padding: 4px 12px;
+}
+
+.ventilation-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ventilation-app [aria-invalid="true"] {
+  border-color: hsl(8 66% 40%);
+  box-shadow: 0 0 0 1px hsl(8 66% 40%);
+}
+
+.ventilation-steps {
+  table-layout: fixed;
+}
+
+.ventilation-steps th:nth-child(1) { width: 60%; }
+.ventilation-steps th:nth-child(2) { width: 18%; }
+.ventilation-steps th:nth-child(3) { width: 22%; }
+
+.ventilation-equation {
+  margin-top: 6px;
+  font-family: var(--ice-font-serif), "STIX Two Text", serif;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.ventilation-substitution {
+  margin: 4px 0;
+  font-family: var(--ventilation-mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.ventilation-unit {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ventilation-app a.ventilation-reference,
+.ventilation-app a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ventilation-app a.ventilation-home {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.ventilation-reference {
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.ventilation-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.ventilation-list {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.ventilation-list > li + li {
+  margin-top: 10px;
+}
+
+.ventilation-list ul {
+  padding-left: 20px;
+  list-style: circle;
+}
+
+.ventilation-list strong {
+  color: var(--foreground);
+}
+
+.ventilation-summary-main > span {
+  overflow-wrap: anywhere;
+}
+
+.ventilation-print-inputs {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .ventilation-summary-main > span {
+    font-size: 2.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .ventilation-steps,
+  .ventilation-steps tbody,
+  .ventilation-steps tr,
+  .ventilation-steps td {
+    display: block;
+    width: 100%;
+  }
+
+  .ventilation-steps thead {
+    display: none;
+  }
+
+  .ventilation-steps tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .ventilation-steps td {
+    padding: 3px 0;
+    border: 0;
+  }
+
+  .ventilation-steps td.ventilation-numeric {
+    text-align: left;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .ventilation-summary-main > span {
+    font-size: 2.5rem;
+  }
+}
+
+@media print {
+  .ventilation-screen-inputs {
+    display: none;
+  }
+
+  .ventilation-print-inputs {
+    display: block;
+  }
+
+  .ventilation-steps tr {
+    break-inside: avoid;
+  }
+
+  .ventilation-app .ventilation-header {
+    display: none;
+  }
+
+  .ventilation-summary-main > span {
+    font-size: 2.5rem;
+  }
+}

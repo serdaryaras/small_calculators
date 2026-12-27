@@ -59,6 +59,14 @@ export const tools: Tool[] = [
     category: "Mechanical",
   },
   {
+    id: "engine-room-ventilation",
+    title: "Engine Room Ventilation — ISO 8861",
+    description:
+      "Combustion air and heat evacuation for diesel-engined ships — ISO 8861:1998, with step-by-step calculations and references.",
+    href: "/engine-room-ventilation",
+    category: "Mechanical",
+  },
+  {
     id: "pipe-flow",
     title: "Pipe Flow (Q = A·V)",
     description: "Flow rate, pipe internal diameter and velocity — solve any one from the other two.",

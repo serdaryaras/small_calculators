@@ -40,6 +40,14 @@ The calculator runs entirely in the browser. Its HTML, compiled JavaScript, styl
 - `src/lib/eedi/phase3.ts` — calculations and validation
 - `src/lib/eedi/explanations.ts` — calculation details and explanations
 
+## Engine room ventilation calculator
+
+`/engine-room-ventilation` calculates engine-room combustion air, heat emissions and required ventilation airflow according to ISO 8861:1998. The English interface supports manufacturer data and ISO guidance values, shows numerical substitutions and clause references, and provides a printable report. Graph approximations and calculator assumptions are identified in the results.
+
+- `src/app/engine-room-ventilation/page.tsx` — subpage and fonts
+- `src/components/engine-room-ventilation/` — calculator and scoped styles
+- `src/lib/engine-room-ventilation/calculation.ts` — calculations and validation
+
 ## Add a new calculator
 
 1. **`src/lib/tools.ts`** — add a new entry:
