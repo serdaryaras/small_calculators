@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { ArtiLogo } from "@/components/ArtiLogo";
 import "./globals.css";
 
@@ -15,6 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
+        <Script src="/select-numeric-inputs.js" strategy="afterInteractive" />
         <header className="border-b border-[var(--card-border)] bg-[var(--card)]">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
             <ArtiLogo />
