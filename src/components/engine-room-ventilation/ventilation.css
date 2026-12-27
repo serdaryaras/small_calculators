@@ -1110,3 +1110,22 @@ body:has(.ventilation-app) {
     font-size: 2.5rem;
   }
 }
+
+@media print {
+  .ventilation-app .ventilation-inputs .ventilation-print-inputs .section-card > div {
+    display: block;
+  }
+
+  .ventilation-print-inputs .ventilation-table {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .ventilation-print-inputs .ventilation-table th:first-child {
+    width: 28%;
+  }
+
+  .ventilation-screen-only-intro {
+    display: none;
+  }
+}

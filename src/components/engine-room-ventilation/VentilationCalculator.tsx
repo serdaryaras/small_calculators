@@ -80,7 +80,7 @@ function Steps({ title, steps, testId }: { title: string; steps: Step[]; testId:
                   <strong>{s.label}</strong>
                   <div className="ventilation-equation"><Formula text={s.formula} /></div>
                   <div className="ventilation-substitution">
-                    = {s.substitution} = {fmt(s.value)} {s.unit}
+                    {s.substitution === fmt(s.value) ? `= ${fmt(s.value)} ${s.unit}` : `= ${s.substitution} = ${fmt(s.value)} ${s.unit}`}
                   </div>
                   <div className="ventilation-note">{s.explanation}</div>
                 </td>
@@ -120,7 +120,13 @@ export function VentilationCalculator() {
         const match = /^item-(\d+)$/.exec(item.id);
         return match ? Math.max(max, Number(match[1])) : max;
       }, 0) + 1;
-      return { ...prev, items: [...prev.items, createItem(kind, `item-${next}`)] };
+      const item = createItem(kind, `item-${next}`);
+      const base = item.name;
+      let suffix = 2;
+      while (prev.items.some((existing) => existing.name === item.name)) {
+        item.name = `${base} ${suffix++}`;
+      }
+      return { ...prev, items: [...prev.items, item] };
     });
   }
 
@@ -157,7 +163,7 @@ export function VentilationCalculator() {
         <h1 className="ventilation-print-title">Engine Room Ventilation — ISO 8861</h1>
         <p className="ventilation-intro">
           Calculate the minimum supply airflow for an engine room from combustion air requirements
-          and heat emissions. The initial values are an example; replace them with project data.
+          and heat emissions. <span className="ventilation-screen-only-intro">The initial values are an example; replace them with project data.</span>
         </p>
         <div className="ventilation-rules">
           <strong>ISO 8861:1998 — Shipbuilding — Engine-room ventilation in diesel-engined ships</strong>
