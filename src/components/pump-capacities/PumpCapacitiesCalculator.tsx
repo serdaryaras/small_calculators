@@ -161,19 +161,14 @@ function FirePreview({ fire }: { fire: FireResult }) {
         }
       />
       <ParameterField
-        name="Total fire capacity"
-        description={fire.capNote}
-        value={<ResultValue>{fmt(fire.totalRequiredM3H)} m³/h</ResultValue>}
+        name="Capacity per pump"
+        description={`Total required capacity ${fmt(fire.totalRequiredM3H)} m³/h ÷ ${fire.pumpCount}, min 25 m³/h. ${fire.capNote}`}
+        value={<ResultValue>{fmt(fire.equalEachM3H)} m³/h</ResultValue>}
       />
       <ParameterField
         name="Main fire pumps"
         description="From VT1."
         value={<ResultValue>{fire.pumpCount}</ResultValue>}
-      />
-      <ParameterField
-        name="Capacity per pump (equal)"
-        description={`Total ÷ ${fire.pumpCount}, min 25 m³/h.`}
-        value={<ResultValue>{fmt(fire.equalEachM3H)} m³/h</ResultValue>}
       />
       {!fire.firePumpsEqual && (
         <ParameterField
@@ -612,8 +607,8 @@ export function PumpCapacitiesCalculator() {
                   <dd>{previewCalc.bilge.pumpCount}</dd>
                 </div>
                 <div>
-                  <dt>Total fire capacity</dt>
-                  <dd>{fmt(previewCalc.fire.totalRequiredM3H)} <small>m³/h</small></dd>
+                  <dt>Fire pump capacity per pump</dt>
+                  <dd>{fmt(previewCalc.fire.equalEachM3H)} <small>m³/h</small></dd>
                 </div>
                 <div>
                   <dt>Main fire pumps</dt>

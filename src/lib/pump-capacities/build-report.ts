@@ -219,14 +219,13 @@ function appendFireRows(
       "Q = 0.00565 × d²",
       status,
     ),
-    row("Total fire capacity", `${fmt(fire.totalRequiredM3H)} m³/h`, fire.capNote, status),
-    row("Main fire pumps", fire.pumpCount, "From VT1", status),
     row(
-      "Each pump (equal)",
+      "Capacity per pump",
       `${fmt(fire.equalEachM3H)} m³/h`,
-      `Total ÷ ${fire.pumpCount}, min 25 m³/h`,
+      `Total required capacity ${fmt(fire.totalRequiredM3H)} m³/h ÷ ${fire.pumpCount}, min 25 m³/h. ${fire.capNote}`,
       status,
     ),
+    row("Main fire pumps", fire.pumpCount, "From VT1", status),
   );
 
   if (!fire.firePumpsEqual) {
