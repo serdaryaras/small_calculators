@@ -17,6 +17,19 @@ export type Surface = {
   name: string;
   type: SurfaceType;
   values: Record<string, string>;
+  cargoViscosity?: (temperature: number) => number;
+  ignoreHeatGain?: boolean;
+  boundary?: SurfaceBoundary;
+  adjacentTemperature?: string;
+};
+
+export type SurfaceBoundary = "sea" | "air" | "adjacent" | "same";
+
+export const BOUNDARY_LABELS: Record<SurfaceBoundary, string> = {
+  sea: "Sea water",
+  air: "Air / cofferdam",
+  adjacent: "Adjacent tank at a different temperature",
+  same: "Adjacent tank at the same temperature",
 };
 
 const f = (
@@ -264,16 +277,20 @@ export function calculateSurface(surface: Surface): SurfaceResult {
   const steel = p.steel;
 
   try {
-    if (
+    if (surface.boundary === "same") {
+      result.coefficient = 0;
+      add("Adjacent tank at the same temperature", 0, "kW", 3);
+    } else if (surface.ignoreHeatGain && dt < 0) {
+      result.coefficient = 0;
+      add("Heat gain excluded from heating capacity", 0, "kW", 3);
+    } else if (
       (surface.type === "singleSide" || surface.type === "doubleSide") &&
       dt < 0
     ) {
       throw new Error(
         "Cargo temperature must be greater than or equal to the external temperature for this convection formula.",
       );
-    }
-
-    if (
+    } else if (
       (surface.type === "singleSide" || surface.type === "doubleSide") &&
       dt === 0
     ) {
@@ -281,7 +298,9 @@ export function calculateSurface(surface: Surface): SurfaceResult {
     } else if (surface.type === "singleSide") {
       const cv = 116.01 * Math.log10(p.viscosity);
       const viscosity = (t: number) =>
-        Math.pow(10, cv * Math.pow((t + 273.2) / 100, -4.054)) * 1e-6;
+        surface.cargoViscosity
+          ? surface.cargoViscosity(t) * 1e-6
+          : Math.pow(10, cv * Math.pow((t + 273.2) / 100, -4.054)) * 1e-6;
       const vc = viscosity(p.cargo);
       const ve = viscosity(p.external);
       const alpha =
