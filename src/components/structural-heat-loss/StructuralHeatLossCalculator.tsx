@@ -29,14 +29,12 @@ import {
   SHARED_SURFACE_FIELDS,
   allowedSurfaceTypes,
   createPrismaticSurfaces,
-  surfaceDimensions,
   tankVolume,
   calculateTank,
-  calculateTno,
   compareAllCargoes,
-  type ComparisonMode,
 } from "@/lib/structural-heat-loss/shared";
 import { CargoComparison, CargoProperties } from "./CargoComparison";
+import { CARGO_TEMPERATURES } from "@/lib/structural-heat-loss/tno/comparison";
 import "./structural-heat-loss.css";
 
 function fmt(n: number, digits = 2): string {
@@ -93,21 +91,15 @@ export function StructuralHeatLossCalculator() {
   const [surfaces, setSurfaces] = useState<Surface[]>(createPrismaticSurfaces);
   const [heating, setHeating] = useState(defaultHeating);
   const [tank, setTank] = useState<TankConditions>(defaultTank);
-  const [comparisonMode, setComparisonMode] = useState<ComparisonMode>("reference");
-  const [coilToBottom, setCoilToBottom] = useState("150");
   const [open, setOpen] = useState<Record<number, boolean>>({ 1: true });
 
   const calculation = useMemo(
     () => calculateTank(surfaces, heating, tank),
     [surfaces, heating, tank],
   );
-  const tno = useMemo(
-    () => calculateTno(surfaces, tank, coilToBottom),
-    [surfaces, tank, coilToBottom],
-  );
   const comparison = useMemo(
-    () => compareAllCargoes(surfaces, heating, tank, comparisonMode, coilToBottom),
-    [surfaces, heating, tank, comparisonMode, coilToBottom],
+    () => compareAllCargoes(surfaces, heating, tank),
+    [surfaces, heating, tank],
   );
   const valid = calculation.errors.length === 0;
 
@@ -135,21 +127,30 @@ export function StructuralHeatLossCalculator() {
   }, []);
 
   function updateSurface(id: number, update: (surface: Surface) => Surface) {
-    setSurfaces((prev) => prev.map((s) => (s.id === id ? update(s) : s)));
+    setSurfaces((prev) => {
+      const current = prev.find((s) => s.id === id);
+      if (!current) return prev;
+      const next = update(current);
+      return prev.map((s) => {
+        if (s.id === id) return next;
+        if (id === 1 && s.id === 2) {
+          return { ...next, id: 2, name: s.name, values: { ...next.values } };
+        }
+        return s;
+      });
+    });
   }
 
   function reset() {
     setSurfaces(createPrismaticSurfaces());
     setHeating(defaultHeating());
     setTank(defaultTank());
-    setComparisonMode("reference");
-    setCoilToBottom("150");
     setOpen({ 1: true });
   }
 
   const heatingFields = HEATING_FIELDS.filter(
     (field: FieldDef) =>
-      !["final", "specificHeat", "density"].includes(field.key) &&
+      !["final", "initial", "specificHeat", "density"].includes(field.key) &&
       !(field.key === "volume" && tank.volumeMode === "tank") &&
       (heating.mode === "heat" ||
         !["volume", "duration", "initial"].includes(field.key)),
@@ -249,15 +250,14 @@ export function StructuralHeatLossCalculator() {
                             {cargoDefaults(id).label}
                           </option>
                         ))}
-                        <option value="custom">Custom cargo</option>
                       </select>
                     </div>
-                    <NumberField
-                      id="structural-common-temperature"
-                      label="Cargo temperature (°C)"
-                      value={tank.temperature}
-                      onChange={(value) => setTank((prev) => ({ ...prev, temperature: value }))}
-                    />
+                    <div className="structural-field">
+                      <span className="structural-field-label">Cargo temperature (°C)</span>
+                      <output id="structural-common-temperature" className="structural-output">
+                        {tank.temperature}
+                      </output>
+                    </div>
                     <NumberField
                       id="structural-sea"
                       label="Sea water temperature (°C)"
@@ -266,76 +266,11 @@ export function StructuralHeatLossCalculator() {
                     />
                     <NumberField
                       id="structural-air"
-                      label="Air temperature above deck (°C)"
+                      label="Open air temperature (°C)"
                       value={tank.air}
                       onChange={(value) => setTank((prev) => ({ ...prev, air: value }))}
                     />
-                    <div className="structural-field">
-                      <label htmlFor="structural-steel-mode">Steel</label>
-                      <select
-                        id="structural-steel-mode"
-                        value={tank.steelMode}
-                        onChange={(e) => {
-                          const mode = e.target.value as TankConditions["steelMode"];
-                          setTank((prev) => ({
-                            ...prev,
-                            steelMode: mode,
-                            steel: mode === "custom" ? steelValue(prev) : prev.steel,
-                          }));
-                        }}
-                      >
-                        <option value="eurocode">Carbon steel — EN 1993-1-2</option>
-                        <option value="custom">Enter steel conductivity</option>
-                      </select>
-                    </div>
-                    {tank.steelMode === "custom" ? (
-                      <NumberField
-                        id="structural-steel"
-                        label="Steel conductivity (W/(m·K))"
-                        value={tank.steel}
-                        onChange={(value) => setTank((prev) => ({ ...prev, steel: value }))}
-                      />
-                    ) : (
-                      <div className="structural-field">
-                        <span className="structural-field-label">Steel conductivity (W/(m·K))</span>
-                        <output id="structural-steel-value" className="structural-output">
-                          {steelValue(tank)}
-                        </output>
-                      </div>
-                    )}
                   </div>
-                  <p className="structural-note">
-                    These conditions apply to all tank surfaces. Selecting a cargo loads its
-                    properties and its reference temperature from the TNO calculator.
-                  </p>
-                  <details className="structural-details" style={{ marginTop: 0 }}>
-                    <summary>Edit cargo properties</summary>
-                    <div className="structural-panel-body" style={{ padding: "16px 0 0" }}>
-                      {(
-                        [
-                          ["conductivity", "Cargo thermal conductivity (W/(m·K))"],
-                          ["specificHeat", "Cargo specific heat (kJ/(kg·K))"],
-                          ["density", "Cargo density (kg/m³)"],
-                          ["viscosity", "Cargo kinematic viscosity (cSt)"],
-                        ] as const
-                      ).map(([key, label]) => (
-                        <NumberField
-                          key={key}
-                          id={`structural-cargo-${key}`}
-                          label={label}
-                          value={tank[key]}
-                          onChange={(value) =>
-                            setTank((prev) => ({
-                              ...prev,
-                              [key]: value,
-                              ...(key === "viscosity" ? { viscosityChanged: true } : {}),
-                            }))
-                          }
-                        />
-                      ))}
-                    </div>
-                  </details>
-                  <CargoProperties tank={tank} />
                 </Section>
 
                 <Section title="Tank surfaces">
@@ -363,20 +298,14 @@ export function StructuralHeatLossCalculator() {
                           </span>
                         </summary>
                         <div className="structural-panel-body">
-                          <div className="structural-field">
-                            <label htmlFor={`structural-${s.id}-name`}>Surface name</label>
-                            <input
-                              id={`structural-${s.id}-name`}
-                              type="text"
-                              value={s.name}
-                              onChange={(e) =>
-                                updateSurface(s.id, (prev) => ({
-                                  ...prev,
-                                  name: e.target.value,
-                                }))
-                              }
-                            />
-                          </div>
+                          {s.id === 2 ? (
+                            <p className="structural-note structural-full">
+                              Uses the same settings as the port side. Edit the port side to
+                              change both surfaces.
+                            </p>
+                          ) : (
+                          <>
+                          {allowedSurfaceTypes(s.id).length > 1 && (
                           <div className="structural-field">
                             <label htmlFor={`structural-${s.id}-type`}>Surface type</label>
                             <select
@@ -386,13 +315,10 @@ export function StructuralHeatLossCalculator() {
                                 const type = e.target.value as SurfaceType;
                                 updateSurface(s.id, (prev) => {
                                   const next = createSurface(prev.id, type);
-                                  for (const key of ["length", "width", "cargo", "external", "steel"]) {
-                                    if (key in prev.values) next.values[key] = prev.values[key];
-                                  }
-                                  next.name =
-                                    prev.name === SURFACE_TYPES[prev.type].label
-                                      ? SURFACE_TYPES[type].label
-                                      : prev.name;
+                                  next.name = prev.name;
+                                  next.boundary = prev.boundary;
+                                  next.adjacentTemperature = prev.adjacentTemperature;
+                                  next.cofferdamTemperature = prev.cofferdamTemperature;
                                   return next;
                                 });
                               }}
@@ -404,6 +330,7 @@ export function StructuralHeatLossCalculator() {
                               ))}
                             </select>
                           </div>
+                          )}
                           <div className="structural-field">
                             <label htmlFor={`structural-${s.id}-boundary`}>Adjacent environment</label>
                             <select
@@ -414,13 +341,37 @@ export function StructuralHeatLossCalculator() {
                                 updateSurface(s.id, (prev) => ({ ...prev, boundary }));
                               }}
                             >
-                              {(Object.keys(BOUNDARY_LABELS) as SurfaceBoundary[]).map((boundary) => (
+                              {(s.id === 5
+                                ? (["air", "cofferdam"] as SurfaceBoundary[])
+                                : (Object.keys(BOUNDARY_LABELS) as SurfaceBoundary[])
+                              ).map((boundary) => (
                                 <option key={boundary} value={boundary}>
                                   {BOUNDARY_LABELS[boundary]}
                                 </option>
                               ))}
                             </select>
                           </div>
+                          {s.boundary === "cofferdam" && (
+                            <NumberField
+                              id={`structural-${s.id}-cofferdam`}
+                              label={
+                                s.id === 3
+                                  ? "Forward cofferdam temperature (°C)"
+                                  : s.id === 4
+                                    ? "Aft cofferdam temperature (°C)"
+                                    : s.id === 5
+                                      ? "Deck cofferdam temperature (°C)"
+                                      : "Cofferdam temperature (°C)"
+                              }
+                              value={s.cofferdamTemperature ?? ""}
+                              onChange={(value) =>
+                                updateSurface(s.id, (prev) => ({
+                                  ...prev,
+                                  cofferdamTemperature: value,
+                                }))
+                              }
+                            />
+                          )}
                           {s.boundary === "adjacent" && (
                             <NumberField
                               id={`structural-${s.id}-adjacent`}
@@ -434,21 +385,10 @@ export function StructuralHeatLossCalculator() {
                               }
                             />
                           )}
-                          <div className="structural-field">
-                            <span className="structural-field-label">Surface dimensions and area</span>
-                            <output className="structural-output" id={`structural-${s.id}-area`}>
-                              {(() => {
-                                const d = surfaceDimensions(s.id, tank);
-                                const l = Number(d.length);
-                                const w = Number(d.width);
-                                return l > 0 && w > 0
-                                  ? `${fmt(l)} × ${fmt(w)} m = ${fmt(l * w)} m²`
-                                  : "—";
-                              })()}
-                            </output>
-                          </div>
                           {SURFACE_TYPES[s.type].fields.filter(
-                            (field) => !SHARED_SURFACE_FIELDS.has(field.key),
+                            (field) =>
+                              !SHARED_SURFACE_FIELDS.has(field.key) &&
+                              !(field.key === "speed" && s.boundary === "cofferdam"),
                           ).map((field) => (
                             <NumberField
                               key={field.key}
@@ -463,6 +403,8 @@ export function StructuralHeatLossCalculator() {
                               }
                             />
                           ))}
+                          </>
+                          )}
                         </div>
                       </details>
                     );
@@ -524,6 +466,13 @@ export function StructuralHeatLossCalculator() {
                           </select>
                         </div>
                       )}
+                      {heating.mode === "heat" && (
+                        <p className="structural-note" id="structural-heating-temperatures">
+                          {String(CARGO_TEMPERATURES[tank.cargo].voyage) === tank.temperature
+                            ? `Voyage and unloading temperatures are both ${tank.temperature} °C. The heating power covers heat loss only.`
+                            : `Heating from ${CARGO_TEMPERATURES[tank.cargo].voyage} °C (voyage) to ${tank.temperature} °C (unloading), using TNO reference temperatures.`}
+                        </p>
+                      )}
                       <div className="structural-panel-body" style={{ padding: 0 }}>
                         {heatingFields.map((field) => (
                           <NumberField
@@ -547,6 +496,48 @@ export function StructuralHeatLossCalculator() {
                     </>
                   )}
                 </Section>
+                <details className="structural-details" id="structural-advanced" style={{ marginTop: 0 }}>
+                  <summary>Advanced material properties</summary>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 20, paddingTop: 16 }}>
+                  <div className="structural-panel-body" style={{ padding: 0 }}>
+                    <div className="structural-field">
+                      <label htmlFor="structural-steel-mode">Steel</label>
+                      <select
+                        id="structural-steel-mode"
+                        value={tank.steelMode}
+                        onChange={(e) => {
+                          const mode = e.target.value as TankConditions["steelMode"];
+                          setTank((prev) => ({
+                            ...prev,
+                            steelMode: mode,
+                            steel: mode === "custom" ? steelValue(prev) : prev.steel,
+                          }));
+                        }}
+                      >
+                        <option value="eurocode">Carbon steel — EN 1993-1-2</option>
+                        <option value="custom">Enter steel conductivity</option>
+                      </select>
+                    </div>
+                    {tank.steelMode === "custom" ? (
+                      <NumberField
+                        id="structural-steel"
+                        label="Steel conductivity (W/(m·K))"
+                        value={tank.steel}
+                        onChange={(value) => setTank((prev) => ({ ...prev, steel: value }))}
+                      />
+                    ) : (
+                      <div className="structural-field">
+                        <span className="structural-field-label">Steel conductivity (W/(m·K))</span>
+                        <output id="structural-steel-value" className="structural-output">
+                          {steelValue(tank)}
+                        </output>
+                      </div>
+                    )}
+                  </div>
+                  <CargoProperties tank={tank} />
+                  </div>
+                </details>
+
               </div>
             </section>
           </div>
@@ -662,7 +653,6 @@ export function StructuralHeatLossCalculator() {
                 <Section title="Heating power and steam coil">
                   <dl className="structural-result-list">
                     <Row id="heating-power" label="Power to raise cargo temperature" value={`${fmt(calculation.heat.heating)} kW`} />
-                    <Row label="Total heat loss" value={`${fmt(calculation.totalLoss)} kW`} />
                     <Row id="total-power" label="Total heating power" value={`${fmt(calculation.heat.total)} kW`} />
                     <Row id="lmtd" label="Logarithmic mean temperature difference" value={`${fmt(calculation.heat.lmtd)} K`} />
                     <Row id="coil-area" label="Coil surface area" value={`${fmt(calculation.heat.coilArea)} m²`} />
@@ -711,13 +701,7 @@ export function StructuralHeatLossCalculator() {
           <div style={{ marginTop: 36 }}>
             <CargoComparison
               rows={comparison}
-              mode={comparisonMode}
-              onMode={setComparisonMode}
               selected={tank.cargo}
-              tno={tno}
-              surfaces={calculation.results}
-              coilToBottom={coilToBottom}
-              onCoilToBottom={setCoilToBottom}
             />
           </div>
         </section>

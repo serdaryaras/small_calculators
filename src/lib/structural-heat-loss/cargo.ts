@@ -5,7 +5,7 @@ import { SPECIFIC_HEAT } from "./tno/specific-heat";
 import { MINERAL_OILS, OIL_SOURCES, isMineralOil, mineralViscosity } from "./tno/mineral-oils";
 import { TABLE_I_VISCOSITY } from "./tno/method";
 
-export type CargoChoice = CargoId | "custom";
+export type CargoChoice = CargoId;
 export type Source = { label: string; url: string };
 
 export const STEEL_SOURCE: Source = {
@@ -136,7 +136,6 @@ export type TankConditions = {
 const str = (n: number, digits = 4) => String(Number(n.toFixed(digits)));
 
 export function selectCargo(prev: TankConditions, id: CargoChoice): TankConditions {
-  if (id === "custom") return { ...prev, cargo: "custom" };
   const p = cargoDefaults(id);
   return {
     ...prev,
@@ -180,7 +179,6 @@ export function steelValue(tank: TankConditions, temperature = Number(tank.tempe
 
 export function cargoViscosity(tank: TankConditions, temperature: number): number {
   if (
-    tank.cargo !== "custom" &&
     isMineralOil(tank.cargo) &&
     !tank.viscosityChanged
   ) {

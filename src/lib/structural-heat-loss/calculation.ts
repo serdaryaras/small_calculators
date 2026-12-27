@@ -21,13 +21,15 @@ export type Surface = {
   ignoreHeatGain?: boolean;
   boundary?: SurfaceBoundary;
   adjacentTemperature?: string;
+  cofferdamTemperature?: string;
 };
 
-export type SurfaceBoundary = "sea" | "air" | "adjacent" | "same";
+export type SurfaceBoundary = "sea" | "air" | "cofferdam" | "adjacent" | "same";
 
 export const BOUNDARY_LABELS: Record<SurfaceBoundary, string> = {
   sea: "Sea water",
-  air: "Air / cofferdam",
+  air: "Open air",
+  cofferdam: "Cofferdam",
   adjacent: "Adjacent tank at a different temperature",
   same: "Adjacent tank at the same temperature",
 };
