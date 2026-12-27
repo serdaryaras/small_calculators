@@ -43,6 +43,14 @@ export const tools: Tool[] = [
     category: "Mechanical",
   },
   {
+    id: "saunders-heat-loss",
+    title: "Tank Heat Loss — Saunders",
+    description:
+      "Cargo tank heat loss, heating power and steam heating coil sizing — Saunders method and BSRA NS. 34.",
+    href: "/saunders-heat-loss",
+    category: "Mechanical",
+  },
+  {
     id: "pipe-flow",
     title: "Pipe Flow (Q = A·V)",
     description: "Flow rate, pipe internal diameter and velocity — solve any one from the other two.",
