@@ -164,12 +164,23 @@ export function EediCalculator() {
     <div className="eedi-app" lang="tr">
       <header className="eedi-header">
         <div className="eedi-header-inner">
-          <img src={logo.src} alt="ARTI Engineering" className="eedi-logo" data-testid="img-logo" />
-          <nav aria-label="Gezinme" className="eedi-nav">
-            <Link href="/">← Ana sayfa</Link>
-            <span aria-current="page">EEDI Faz 3</span>
-          </nav>
+          <div className="eedi-brand">
+            <img src={logo.src} alt="ARTI Engineering" className="eedi-logo" data-testid="img-logo" />
+            <div>
+              <h1>Enerji Verimliliği Tasarım İndeksi (EEDI)</h1>
+              <p className="eedi-reference">EEDI Faz 3 · MEPC.364(79)</p>
+            </div>
+          </div>
           <div className="eedi-actions">
+            <nav aria-label="Gezinme" className="eedi-nav">
+              <Link href="/">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m12 19-7-7 7-7" />
+                  <path d="M19 12H5" />
+                </svg>
+                Ana sayfa
+              </Link>
+            </nav>
             <button
               type="button"
               className="eedi-button eedi-button-quiet"
@@ -200,6 +211,13 @@ export function EediCalculator() {
               disabled={invalid || pdfState === "busy"}
               data-testid="button-pdf"
             >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                <path d="M10 9H8" />
+                <path d="M16 13H8" />
+                <path d="M16 17H8" />
+              </svg>
               {pdfState === "busy" ? "Hazırlanıyor…" : "PDF raporu"}
             </button>
           </div>
@@ -207,7 +225,7 @@ export function EediCalculator() {
       </header>
 
       <div className="eedi-content">
-        <h1>Enerji Verimliliği Tasarım İndeksi (EEDI)</h1>
+        <p className="eedi-print-title">Enerji Verimliliği Tasarım İndeksi (EEDI)</p>
         <p className="eedi-intro">
           EEDI, geminin taşıma kapasitesi ve hızına göre oluşturduğu CO₂ miktarını gösterir. Hesaplanan
           değer, geminin Faz 3 sınırıyla karşılaştırılır.

@@ -163,15 +163,15 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <line x1="0" y1="0" x2="0" y2="7" stroke="hsl(222 64% 38% / 0.25)" strokeWidth="2" />
+                <line x1="0" y1="0" x2="0" y2="7" stroke="hsl(188 58% 20% / 0.25)" strokeWidth="2" />
               </pattern>
             </defs>
             <rect x={pad.l} y={pad.t} width={right - pad.l} height={bottom - pad.t} fill="var(--e-card)" />
             <g clipPath={`url(#${clip})`}>
               {limits.map((points, i) => (
                 <g key={i}>
-                  <path d={area(points, pad.t)} fill="hsl(42 80% 91%)" />
-                  <path d={area(points, bottom)} fill="hsl(207 55% 91%)" />
+                  <path d={area(points, pad.t)} fill="hsl(14 52% 91%)" />
+                  <path d={area(points, bottom)} fill="hsl(168 14% 87%)" />
                 </g>
               ))}
               {hasNoLimitZone && (
@@ -191,7 +191,7 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
                   x2={right}
                   y1={y(tick)}
                   y2={y(tick)}
-                  stroke="hsl(222 64% 38% / 0.15)"
+                  stroke="hsl(188 58% 20% / 0.15)"
                 />
               ))}
               {xTicks.map((tick) => (
@@ -201,7 +201,7 @@ export function LimitChart({ input, result }: { input: EediInput; result: EediRe
                   x2={x(tick)}
                   y1={pad.t}
                   y2={bottom}
-                  stroke="hsl(222 64% 38% / 0.15)"
+                  stroke="hsl(188 58% 20% / 0.15)"
                 />
               ))}
               <path
