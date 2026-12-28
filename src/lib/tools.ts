@@ -54,7 +54,7 @@ export const tools: Tool[] = [
     id: "structural-heat-loss",
     title: "Structural Tank Heat Loss",
     description:
-      "Heat loss through single and double tank sides, bottoms and decks, with cargo heating power and steam coil sizing.",
+      "Source-traceable tank heat loss and cargo heating loads, with automatic structural paths and cargo comparison.",
     href: "/structural-heat-loss",
     category: "Mechanical",
   },

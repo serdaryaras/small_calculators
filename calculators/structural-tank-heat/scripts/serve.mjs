@@ -1,0 +1,2 @@
+import http from 'node:http';import {readFile} from 'node:fs/promises';
+http.createServer(async(req,res)=>{if(req.url!=='/'&&req.url!=='/index.html'){res.writeHead(404);res.end();return;}try{const data=await readFile(new URL('../dist/index.html',import.meta.url));res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(data);}catch{res.writeHead(500);res.end('Run npm run build first.');}}).listen(4173,'127.0.0.1',()=>console.log('Local: http://127.0.0.1:4173'));

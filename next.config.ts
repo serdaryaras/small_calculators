@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         {
+          source: "/structural-heat-loss",
+          destination: "/structural-tank-heat.html",
+        },
+        {
           source: "/tank-capacities",
           destination: "/marine-fuel-planner/index.html",
         },

@@ -110,3 +110,16 @@ src/
   lib/
     tools.ts          ← Registry of all tools
 ```
+
+
+## Structural Tank Heat Loss — v0.6.1
+
+`/structural-heat-loss` serves the current Turkish standalone calculator. The previous React interface and legacy structural/TNO engine have been removed. Other calculators are unchanged.
+
+- Source, assets and engineering notes: `calculators/structural-tank-heat/`
+- Checks: `npm run test:structural` (47 checks)
+- Build integration: `scripts/build-structural-heat-loss.mjs` generates `public/structural-tank-heat.html` before Next.js builds. The existing URL is served by a static rewrite in `next.config.ts`.
+- Carbon steel conductivity follows temperature; empty double-bottom air uses λair/h. Port inputs mirror to starboard. Missing material data are explained; conditional preliminary results retain their assumptions.
+- Project JSON, cargo JSON, CSV and report exports are available. Steam-coil sizing is not included in this replacement.
+
+No API keys or runtime environment variables are needed by this calculator. The generated HTML embeds its material tables, scripts, fonts and logo.

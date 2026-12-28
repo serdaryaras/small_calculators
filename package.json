@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
+    "dev": "node scripts/build-structural-heat-loss.mjs && next dev --turbopack",
+    "build": "node scripts/build-structural-heat-loss.mjs && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:structural": "node --test calculators/structural-tank-heat/tests/*.test.mjs"
   },
   "dependencies": {
     "jspdf": "^4.2.1",

@@ -33,3 +33,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated from the maintained structural calculator sources
+/calculators/structural-tank-heat/dist/
+/public/structural-tank-heat.html
